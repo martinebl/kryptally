@@ -4,6 +4,8 @@ import type { CustomImporterConfig } from '$lib/types';
 export type TableOptions = Pick<CustomImporterConfig, 'header' | 'delimiter' | 'requiredColumns'>;
 
 export interface Table {
+  /** 0-based line of the header row in the file, so data row i is file line `headerLine + i + 2` (1-based). */
+  headerLine: number;
   headers: string[];
   rows: Record<string, string>[];
   errors: string[];
@@ -30,9 +32,10 @@ const headerLineIndex = (lines: string[], options: TableOptions): number => {
 };
 
 /** Drops the preamble so the returned text starts at the header row. */
-const fromHeader = (csv: string, options: TableOptions): string => {
+const fromHeader = (csv: string, options: TableOptions): { text: string; line: number } => {
   const lines = csv.replace(/^﻿/, '').split(/\r?\n/);
-  return lines.slice(headerLineIndex(lines, options)).join('\n').trim();
+  const line = headerLineIndex(lines, options);
+  return { text: lines.slice(line).join('\n').trim(), line };
 };
 
 const papaOptions = (delimiter: string) => ({
@@ -44,10 +47,11 @@ const papaOptions = (delimiter: string) => ({
 
 /** Parses a CSV into header-keyed rows, locating the header per the config. */
 export function readTable(csv: string, options: TableOptions): Table {
-  const text = fromHeader(csv, options);
-  if (text === '') return { headers: [], rows: [], errors: [] };
+  const { text, line } = fromHeader(csv, options);
+  if (text === '') return { headerLine: 0, headers: [], rows: [], errors: [] };
   const result = Papa.parse<Record<string, string>>(text, papaOptions(options.delimiter));
   return {
+    headerLine: line,
     headers: result.meta.fields ?? [],
     rows: result.data,
     errors: result.errors.map((e) => (e.row !== undefined ? `Row ${e.row + 1}: ${e.message}` : e.message)),
@@ -56,7 +60,7 @@ export function readTable(csv: string, options: TableOptions): Table {
 
 /** Cheap header-only read, for detection and the editor's column pickers. */
 export function readHeaders(csv: string, options: TableOptions): string[] {
-  const text = fromHeader(csv, options);
+  const { text } = fromHeader(csv, options);
   if (text === '') return [];
   return Papa.parse(text, { ...papaOptions(options.delimiter), preview: 1 }).meta.fields ?? [];
 }

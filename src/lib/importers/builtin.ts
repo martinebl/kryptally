@@ -10,7 +10,7 @@ const loadBuiltins = (raw: unknown): readonly CustomImporterConfig[] => {
   const configs = raw as CustomImporterConfig[];
   const problems = configs.flatMap((config) => {
     const otherNames = [...configs.filter((c) => c !== config).map((c) => c.name), ...CODE_IMPORTER_NAMES];
-    return validateConfig(config, otherNames).map((p) => `${config.id}: ${p}`);
+    return validateConfig(config, otherNames).map((issue) => `${config.id}: ${issue.message}`);
   });
   if (problems.length > 0) throw new Error(`Invalid built-in importer config:\n${problems.join('\n')}`);
   return configs;

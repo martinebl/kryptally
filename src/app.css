@@ -87,6 +87,12 @@
   --spacing-section-lg: 34px;
   --spacing-section-sm: 18px;
   --spacing-chip-input: 42px;
+  /* Importer editor: the side panel, and how tall it may get while sticky (leaves room for the save bar) */
+  --spacing-editor-aside: 400px;
+  --spacing-editor-aside-max: calc(100svh - 6rem);
+
+  /* Breakpoints */
+  --breakpoint-editor: 940px;
 
   /* Font sizes */
   --text-nav: 15px;

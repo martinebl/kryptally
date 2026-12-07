@@ -1,26 +1,25 @@
 import BigNumber from 'bignumber.js';
-import type { CustomImporterConfig, RowKind, Transaction, TransactionType, TypeRule } from '$lib/types';
+import type { CustomImporterConfig, RowKind, Transaction, TransactionType } from '$lib/types';
 import { isIsoFiat } from '$lib/converters/fiat-currencies';
 import { parseDateWithFormats } from '$lib/importers/custom/parse-date';
 import { parseDecimal, parseMoneyCell } from '$lib/importers/custom/parse-number';
+import { firstMatchingRule } from '$lib/importers/custom/type-rules';
 
 type Row = Record<string, string>;
 
 const cell = (row: Row, column: string | undefined): string => (column ? (row[column] ?? '').trim() : '');
 
-const ruleMatches = (rule: TypeRule, value: string): boolean => {
-  const target = rule.value.trim().toLowerCase();
-  if (rule.match === 'equals') return value === target;
-  if (rule.match === 'startsWith') return value.startsWith(target);
-  return value.includes(target);
+/** The row's kind per the type config, or undefined when no rule matches and there is no fallback. */
+export const resolveRowKind = (config: CustomImporterConfig, row: Row): RowKind | undefined => {
+  if (config.type.mode === 'fixed') return config.type.kind;
+  const { rules, fallback } = config.type;
+  const index = firstMatchingRule(rules, cell(row, config.columns.type));
+  return index >= 0 ? rules[index].kind : fallback;
 };
 
 const resolveKind = (config: CustomImporterConfig, row: Row): RowKind => {
-  if (config.type.mode === 'fixed') return config.type.kind;
-  const raw = cell(row, config.columns.type);
-  const value = raw.toLowerCase();
-  const kind = config.type.rules.find((rule) => ruleMatches(rule, value))?.kind ?? config.type.fallback;
-  if (!kind) throw new Error(`Unrecognized type "${raw}"`);
+  const kind = resolveRowKind(config, row);
+  if (!kind) throw new Error(`Unrecognized type "${cell(row, config.columns.type)}"`);
   return kind;
 };
 
@@ -94,7 +93,8 @@ const resolveType = (kind: Exclude<RowKind, 'ignore'>, pricedQuote: string | und
     ? 'trade'
     : KIND_TO_TYPE[kind];
 
-const mapRow = (config: CustomImporterConfig, row: Row, index: number): Transaction | null => {
+/** Maps one row; throws on a bad cell or an unmatched type. */
+export const mapRow = (config: CustomImporterConfig, row: Row, index: number): Transaction | null => {
   const kind = resolveKind(config, row);
   if (kind === 'ignore') return null;
 

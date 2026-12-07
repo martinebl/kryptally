@@ -1,0 +1,43 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { ConfigIssue, IssueSection, SectionState } from '$lib/importers/custom';
+  import Badge from '$lib/components/common/Badge.svelte';
+  import IssueBox from '$lib/components/importers/editor/IssueBox.svelte';
+  import { SECTION } from '$lib/components/importers/styles';
+  import { SECTION_IDS, plural } from '$lib/components/importers/labels';
+
+  interface Props {
+    section: IssueSection;
+    number: number;
+    title: string;
+    badge: SectionState;
+    /** Issues to show at the top of the section. */
+    issues: ConfigIssue[];
+    /** Shown under the title, above the problems. */
+    intro?: Snippet;
+    children: Snippet;
+  }
+
+  const { section, number, title, badge, issues, intro, children }: Props = $props();
+</script>
+
+<section id={SECTION_IDS[section]} class="{SECTION} scroll-mt-4" aria-labelledby="{SECTION_IDS[section]}-title">
+  <div class="mb-4 flex items-center gap-2.5">
+    <span class="font-mono text-xs font-semibold text-accent">{number}</span>
+    <h3 id="{SECTION_IDS[section]}-title" class="flex-1 font-heading text-base font-semibold text-text-heading">{title}</h3>
+    {#if badge.tone === 'problems'}
+      <Badge variant="outlined" color="danger">{plural(badge.count, 'problem')}</Badge>
+    {:else if badge.tone === 'warnings'}
+      <Badge variant="outlined" color="amber">{plural(badge.count, 'warning')}</Badge>
+    {:else if badge.tone === 'todo'}
+      <Badge variant="outlined" color="muted">To do</Badge>
+    {:else}
+      <span class="text-sm font-bold text-success" aria-label="Done">✓</span>
+    {/if}
+  </div>
+  {@render intro?.()}
+  {#each issues as issue (issue.message)}
+    <IssueBox {issue} />
+  {/each}
+  {@render children()}
+</section>

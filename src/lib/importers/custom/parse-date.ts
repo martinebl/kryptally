@@ -106,3 +106,7 @@ export function parseDateWithFormats(
   }
   return date;
 }
+
+/** Whether a single format reads `raw`; the editor marks the formats that fit a sample. */
+export const readsDate = (raw: string, format: DateFormatId, timezone: 'utc' | 'local'): boolean =>
+  tryFormat((raw ?? '').trim(), format, timezone) !== undefined;

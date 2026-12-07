@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
 
   type Variant = 'solid' | 'outlined';
-  type Color = 'default' | 'success' | 'danger' | 'accent' | 'purple' | 'blue' | 'amber';
+  type Color = 'default' | 'success' | 'danger' | 'accent' | 'purple' | 'blue' | 'amber' | 'muted';
 
   interface Props {
     variant?: Variant;
@@ -21,6 +21,7 @@
     purple:  'bg-badge-purple-bg text-badge-purple',
     blue:    'bg-badge-blue-bg text-badge-blue',
     amber:   'bg-badge-amber-bg text-badge-amber',
+    muted:   'text-text-muted',
   };
 
   const outlinedBg: Record<Color, string> = {
@@ -31,6 +32,7 @@
     purple:  'border border-badge-purple-border bg-badge-purple-bg text-badge-purple',
     blue:    'border border-badge-blue-border bg-badge-blue-bg text-badge-blue',
     amber:   'border border-badge-amber-border bg-badge-amber-bg text-badge-amber',
+    muted:   'border border-border text-text-muted',
   };
 
   const dotColor: Record<Color, string> = {
@@ -41,6 +43,7 @@
     purple:  'bg-badge-purple',
     blue:    'bg-badge-blue',
     amber:   'bg-badge-amber',
+    muted:   'bg-text-muted',
   };
 
   const styleClass = $derived(
