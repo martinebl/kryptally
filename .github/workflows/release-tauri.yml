@@ -31,10 +31,12 @@ jobs:
             label: macos-arm64
             target: aarch64-apple-darwin
             bundle_dir: target/aarch64-apple-darwin/release/bundle
+            updater_arch: aarch64
           - runner: macos-latest
             label: macos-x64
             target: x86_64-apple-darwin
             bundle_dir: target/x86_64-apple-darwin/release/bundle
+            updater_arch: x86_64
           - runner: windows-latest
             label: windows
             target: ""
@@ -68,8 +70,30 @@ jobs:
             librsvg2-dev patchelf libssl-dev libgtk-3-dev \
             libayatana-appindicator3-dev
 
+      # An app shipped with the placeholder key could never verify an update.
+      - name: Check updater public key is set
+        shell: bash
+        run: |
+          if grep -q "REPLACE_WITH" src-tauri/tauri.conf.json; then
+            echo "::error::Set plugins.updater.pubkey in src-tauri/tauri.conf.json before releasing"
+            exit 1
+          fi
+
       - name: Build Tauri
         run: npm run tauri:build -- ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+        env:
+          # Signs the updater bundles (createUpdaterArtifacts in tauri.conf.json).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      # Both macOS jobs emit `Kryptally.app.tar.gz`; tag each with its arch so
+      # they don't overwrite each other when the artifacts are merged.
+      - name: Name macOS updater bundle by arch
+        if: matrix.updater_arch
+        working-directory: src-tauri/${{ matrix.bundle_dir }}/macos
+        run: |
+          mv Kryptally.app.tar.gz Kryptally_${{ matrix.updater_arch }}.app.tar.gz
+          mv Kryptally.app.tar.gz.sig Kryptally_${{ matrix.updater_arch }}.app.tar.gz.sig
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -82,6 +106,8 @@ jobs:
             src-tauri/${{ matrix.bundle_dir }}/dmg/*.dmg
             src-tauri/${{ matrix.bundle_dir }}/msi/*.msi
             src-tauri/${{ matrix.bundle_dir }}/nsis/*.exe
+            src-tauri/${{ matrix.bundle_dir }}/macos/*.app.tar.gz
+            src-tauri/${{ matrix.bundle_dir }}/**/*.sig
           if-no-files-found: error
 
   release:
@@ -141,6 +167,15 @@ jobs:
           } > /tmp/release-notes.md
           cat /tmp/release-notes.md
           echo "notes_file=/tmp/release-notes.md" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Only tag pushes carry a version; manual dispatches from a branch skip it.
+      - name: Generate updater manifest
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node scripts/make-latest-json.mjs artifacts "${{ github.ref_name }}" /tmp/release-notes.md "${{ github.repository }}"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
