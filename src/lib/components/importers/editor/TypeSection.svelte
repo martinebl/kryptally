@@ -7,7 +7,7 @@
   import Segmented from '$lib/components/importers/editor/Segmented.svelte';
   import TypeValues from '$lib/components/importers/editor/TypeValues.svelte';
   import { KIND_LABELS, KIND_SHORT_LABELS, MATCH_LABELS, SECTION_IDS } from '$lib/components/importers/labels';
-  import { FIELD_DESC, FIELD_TITLE, ICON_BUTTON, LABEL, MONO_INPUT, SECONDARY_BUTTON, SELECT } from '$lib/components/common/styles';
+  import { EMPTY_BOX, FIELD_DESC, FIELD_TITLE, ICON_BUTTON, LABEL, MONO_INPUT, SECONDARY_BUTTON, SELECT } from '$lib/components/common/styles';
 
   interface Props {
     draft: CustomImporterConfig;
@@ -70,7 +70,7 @@
         <p class={FIELD_TITLE}>Rules</p>
         <p class="mb-2.5 {FIELD_DESC}">Checked top to bottom, ignoring upper/lower case. The first match wins.</p>
         {#if type.rules.length === 0}
-          <p class="mb-2 rounded-lg border border-dashed border-border p-3.5 text-sm text-text">No rules yet.</p>
+          <p class="mb-2 {EMPTY_BOX} text-sm text-text">No rules yet.</p>
         {/if}
         <ol class="flex flex-col gap-1.5">
           {#each type.rules as rule, i (i)}

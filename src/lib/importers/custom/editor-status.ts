@@ -1,5 +1,6 @@
 import type { CustomImporterConfig } from '$lib/types';
 import type { ConfigIssue, IssueSection } from '$lib/importers/custom/validate-config';
+import { isBlank } from '$lib/text';
 
 export type EditorMode = 'new' | 'edit' | 'duplicate';
 
@@ -10,6 +11,11 @@ export type EditorMode = 'new' | 'edit' | 'duplicate';
 export const isGentle = (mode: EditorMode, saveAttempted: boolean): boolean => mode === 'new' && !saveAttempted;
 
 const isMissing = (i: ConfigIssue): boolean => i.sev === 'error' && i.kind === 'missing';
+
+const countBySeverity = (issues: readonly ConfigIssue[]) => ({
+  errors: issues.filter((i) => i.sev === 'error').length,
+  warnings: issues.filter((i) => i.sev === 'warn').length,
+});
 
 /** Issues to show now. Invalid errors and warnings always show. */
 export const visibleIssues = (issues: readonly ConfigIssue[], gentle: boolean): ConfigIssue[] =>
@@ -24,8 +30,7 @@ export interface SectionState {
 export const sectionState = (issues: readonly ConfigIssue[], gentle: boolean, section: IssueSection): SectionState => {
   const inSection = issues.filter((i) => i.section === section);
   const shown = visibleIssues(inSection, gentle);
-  const errors = shown.filter((i) => i.sev === 'error').length;
-  const warnings = shown.filter((i) => i.sev === 'warn').length;
+  const { errors, warnings } = countBySeverity(shown);
   const todo = inSection.length - shown.length;
   if (errors > 0) return { tone: 'problems', count: errors };
   if (warnings > 0) return { tone: 'warnings', count: warnings };
@@ -39,7 +44,7 @@ export interface ChecklistItem {
   section: IssueSection;
 }
 
-const isFilled = (s: string | undefined): boolean => (s ?? '').trim() !== '';
+const isFilled = (s: string | undefined): boolean => !isBlank(s);
 
 /** What a new importer still needs, ticked off as it is filled in. */
 export const checklist = (c: CustomImporterConfig, issues: readonly ConfigIssue[]): ChecklistItem[] => {
@@ -72,8 +77,7 @@ export const editorStatus = (
   shown: readonly ConfigIssue[],
   items: readonly ChecklistItem[],
 ): EditorStatus => {
-  const errors = shown.filter((i) => i.sev === 'error').length;
-  const warnings = shown.filter((i) => i.sev === 'warn').length;
+  const { errors, warnings } = countBySeverity(shown);
   const counts = { errors, warnings, done: items.filter((i) => i.done).length, total: items.length };
   const hiddenMissing = issues.some(isMissing) && !shown.some(isMissing);
   if (errors > 0) return { tone: 'problems', ...counts };

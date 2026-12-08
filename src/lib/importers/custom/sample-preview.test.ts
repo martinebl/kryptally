@@ -4,7 +4,6 @@ import { emptyConfig } from '$lib/importers/custom/editor-helpers';
 import { addColumn } from '$lib/importers/custom/column-roles';
 import {
   analyzeSample,
-  datesReadBy,
   detectSample,
   previewRows,
   sampleTypeStats,
@@ -103,14 +102,6 @@ describe('detectSample', () => {
 
   it('names the required columns the sample lacks', () => {
     expect(detectSample(addColumn(config(), 'Account'), CSV)).toEqual({ recognised: false, missing: ['Account'] });
-  });
-});
-
-describe('datesReadBy', () => {
-  it('lists the formats that read the dates in the sample', () => {
-    const formats = datesReadBy(config(), analyzeSample(config(), CSV));
-    expect(formats).toContain('YYYY-MM-DD HH:mm:ss');
-    expect(formats).not.toContain('DD.MM.YYYY HH:mm');
   });
 });
 

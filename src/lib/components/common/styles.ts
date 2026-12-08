@@ -25,6 +25,8 @@ export const MONO_INPUT = `px-2.5 py-1.5 font-mono ${CONTROL}`;
 // ── Containers ────────────────────────────────────────────────────────────
 export const CARD = 'rounded-xl border border-border bg-surface';
 export const SECTION = `${CARD} p-5`;
+/** Placeholder for something that has nothing to show yet. */
+export const EMPTY_BOX = 'rounded-lg border border-dashed border-border p-3.5';
 
 // ── Buttons ───────────────────────────────────────────────────────────────
 const OUTLINE_BUTTON = 'cursor-pointer rounded-lg border border-border bg-transparent px-3 py-1.5 text-sm text-text transition-colors';

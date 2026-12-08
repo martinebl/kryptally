@@ -2,6 +2,7 @@ import type { CustomImporterConfig, FeeCurrencySource, QuoteCurrencySource } fro
 import { DATE_FORMAT_IDS, MATCH_MODES, ROW_KINDS } from '$lib/types';
 import { PREPROCESSORS } from '$lib/preprocessors';
 import { ROLE_LABELS } from '$lib/importers/custom/column-roles';
+import { isBlank } from '$lib/text';
 
 /** The editor section an issue belongs to. */
 export type IssueSection = 'format' | 'columns' | 'type' | 'currencies';
@@ -19,8 +20,6 @@ export interface ConfigIssue {
 
 const missing = (section: IssueSection, message: string): ConfigIssue => ({ sev: 'error', kind: 'missing', section, message });
 const invalid = (section: IssueSection, message: string): ConfigIssue => ({ sev: 'error', kind: 'invalid', section, message });
-
-const isBlank = (s: string | undefined): boolean => (s ?? '').trim() === '';
 
 const checkSchema = (c: CustomImporterConfig): ConfigIssue[] =>
   c.schemaVersion === 1 ? [] : [invalid('format', `Unsupported schema version ${c.schemaVersion}.`)];

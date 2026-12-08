@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'svelte';
+import type Badge from '$lib/components/common/Badge.svelte';
 import type { MatchMode, RowKind } from '$lib/types';
 import type { ConfigIssue, IssueSection, WorkedExample } from '$lib/importers/custom';
 import type { Tone } from '$lib/components/common/styles';
@@ -31,7 +33,7 @@ export const KIND_SHORT_LABELS: Record<RowKind, string> = {
   ignore: 'Ignored',
 };
 
-export type BadgeColor = 'default' | 'success' | 'danger' | 'purple' | 'blue' | 'amber' | 'muted';
+export type BadgeColor = NonNullable<ComponentProps<typeof Badge>['color']>;
 
 /** Badge colour per kind; `undefined` is a value no rule matches. */
 export const kindColor = (kind: RowKind | undefined): BadgeColor => {

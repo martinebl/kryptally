@@ -13,7 +13,6 @@ import {
   renameColumn,
   rolesForColumn,
   setRole,
-  setTypeMode,
   toggleRequired,
 } from '$lib/importers/custom/column-roles';
 
@@ -78,15 +77,6 @@ describe('setRole', () => {
 
   it('leaves a column-mode quote source without a column when its column is unmapped', () => {
     expect(setRole(base(), 'Cur', null, 'quoteCurrency').quoteCurrency).toEqual({ mode: 'column', column: '' });
-  });
-});
-
-describe('setTypeMode', () => {
-  it('unlocks the type column for a fixed type and locks it again for rules', () => {
-    const fixed = setTypeMode(base(), 'fixed');
-    expect(fixed.type).toEqual({ mode: 'fixed', kind: 'buy' });
-    expect(fixed.requiredColumns).not.toContain('Kind');
-    expect(setTypeMode(fixed, 'column').requiredColumns).toContain('Kind');
   });
 });
 

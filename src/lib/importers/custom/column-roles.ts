@@ -1,4 +1,5 @@
 import type { ColumnMapping, CustomImporterConfig, RowTypeConfig } from '$lib/types';
+import { isBlank } from '$lib/text';
 
 /**
  * The editor's view of a config: each column in the file has roles, and
@@ -29,7 +30,7 @@ export const ROLE_LABELS: Record<ColumnRole, string> = {
 /** Mapping keys that must be strings (never undefined) in `ColumnMapping`. */
 const MANDATORY_KEYS: ReadonlySet<ColumnRole> = new Set(['date', 'asset', 'amount']);
 
-const blankToUndefined = (s: string | undefined): string | undefined => (s && s.trim() !== '' ? s : undefined);
+const blankToUndefined = (s: string | undefined): string | undefined => (isBlank(s) ? undefined : s);
 
 const unique = (xs: readonly string[]): string[] => [...new Set(xs)];
 
@@ -99,11 +100,6 @@ export const setRole = (
 
 /** Replaces the type source; the type column is locked only while the type comes from it. */
 export const setTypeConfig = (c: CustomImporterConfig, type: RowTypeConfig): CustomImporterConfig => afterEdit(c, { ...c, type });
-
-export const setTypeMode = (c: CustomImporterConfig, mode: RowTypeConfig['mode']): CustomImporterConfig =>
-  c.type.mode === mode
-    ? c
-    : setTypeConfig(c, mode === 'fixed' ? { mode: 'fixed', kind: 'buy' } : { mode: 'column', rules: [] });
 
 /** Ticks or unticks a non-core column as identifying the format. Core columns stay required. */
 export const toggleRequired = (c: CustomImporterConfig, column: string): CustomImporterConfig => {

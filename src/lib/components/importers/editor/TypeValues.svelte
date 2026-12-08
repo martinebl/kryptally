@@ -3,7 +3,7 @@
   import type { TypeStats } from '$lib/importers/custom';
   import KindBadge from '$lib/components/importers/editor/KindBadge.svelte';
   import { plural } from '$lib/text';
-  import { BODY, FIELD_DESC, FIELD_TITLE, LINK_BUTTON, MUTED_LINK_BUTTON, SECONDARY_BUTTON } from '$lib/components/common/styles';
+  import { BODY, EMPTY_BOX, FIELD_DESC, FIELD_TITLE, LINK_BUTTON, MUTED_LINK_BUTTON, SECONDARY_BUTTON } from '$lib/components/common/styles';
 
   interface Props {
     /** Undefined without a sample (or without a type column in it). */
@@ -43,7 +43,7 @@
       <button type="button" class="{SECONDARY_BUTTON} mt-2.5" onclick={() => onadd(unmatched)}>Add rules for {unmatched.length} unmatched values</button>
     {/if}
   {:else}
-    <p class="mt-2 rounded-lg border border-dashed border-border p-3.5 {BODY}">
+    <p class="mt-2 {EMPTY_BOX} {BODY}">
       Load a sample to see every type value in it, how many rows have it, and what your rules turn it into.
     </p>
   {/if}

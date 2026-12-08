@@ -2,9 +2,8 @@
   import type { Snippet } from 'svelte';
   import type { ConfigIssue, IssueSection, SectionState } from '$lib/importers/custom';
   import Badge from '$lib/components/common/Badge.svelte';
-  import IssueBox from '$lib/components/importers/editor/IssueBox.svelte';
-  import { SECTION } from '$lib/components/common/styles';
-  import { SECTION_IDS } from '$lib/components/importers/labels';
+  import { SECTION, TONE_BOX, TONE_TEXT } from '$lib/components/common/styles';
+  import { SECTION_IDS, SEV_ICON, SEV_TONE } from '$lib/components/importers/labels';
   import { plural } from '$lib/text';
 
   interface Props {
@@ -38,7 +37,14 @@
   </div>
   {@render intro?.()}
   {#each issues as issue (issue.message)}
-    <IssueBox {issue} />
+    {@const tone = SEV_TONE[issue.sev]}
+    <div
+      role={issue.sev === 'error' ? 'alert' : 'status'}
+      class="mb-3 flex items-start gap-2 rounded-lg border px-3 py-2 text-sm leading-relaxed {TONE_BOX[tone]} {TONE_TEXT[tone]}"
+    >
+      <span aria-hidden="true" class="shrink-0 font-bold">{SEV_ICON[issue.sev]}</span>
+      <span>{issue.message}</span>
+    </div>
   {/each}
   {@render children()}
 </section>

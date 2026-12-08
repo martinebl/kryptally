@@ -8,6 +8,7 @@
     applySuggestions,
     columnForRole,
     columnRows,
+    coreRoles,
     removeColumn,
     renameColumn,
     setRole,
@@ -42,7 +43,7 @@
 
   const hasSample = $derived(sampleHeaders.length > 0);
   const rows = $derived(columnRows(draft, sampleHeaders, listed));
-  const coreRoleSet = $derived(new Set(['date', 'asset', 'amount', ...(draft.type.mode === 'column' ? ['type'] : [])]));
+  const coreRoleSet = $derived(new Set(coreRoles(draft)));
   const suggestions = $derived(suggestRoles(draft, sampleHeaders));
   const suggestedRoles = $derived(new Map(suggestions.map((s) => [s.column, s.role])));
   const stripRoles = $derived(COLUMN_ROLES.filter((r) => r !== 'feeCurrency' && (r !== 'type' || draft.type.mode === 'column')));

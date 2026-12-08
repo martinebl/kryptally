@@ -6,7 +6,7 @@ import { columnValues, readHeaders, readTable } from '$lib/importers/custom/csv-
 import { createCustomImporter } from '$lib/importers/custom/create-custom-importer';
 import { mapRow, resolveRowKind } from '$lib/importers/custom/row-to-transaction';
 import { parseMoneyCell } from '$lib/importers/custom/parse-number';
-import { fittingDateFormats, unreadDate } from '$lib/importers/custom/date-fit';
+import { unreadDate } from '$lib/importers/custom/date-fit';
 import type { ColumnRole } from '$lib/importers/custom/column-roles';
 import { COLUMN_ROLES, ROLE_LABELS, columnForRole, coreColumns } from '$lib/importers/custom/column-roles';
 import { typeValueStats } from '$lib/importers/custom/type-rules';
@@ -130,10 +130,6 @@ export const detectSample = (config: CustomImporterConfig, csv: string): Detecti
   const headers = readHeaders(csv, { ...config, requiredColumns: [] });
   return { recognised, missing: recognised ? [] : config.requiredColumns.filter((c) => !headers.includes(c)) };
 };
-
-/** Date formats that read every readable date in the sample. */
-export const datesReadBy = (config: CustomImporterConfig, analysis: SampleAnalysis): DateFormatId[] =>
-  fittingDateFormats(config, analysis.table);
 
 /** A role's name inside a sentence: "its total value values". */
 const roleNoun = (role: ColumnRole): string => ROLE_LABELS[role].toLowerCase();

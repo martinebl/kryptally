@@ -20,8 +20,6 @@ const parseAll = (raw: string | null): unknown[] => {
 const isSupported = (entry: unknown): entry is CustomImporterConfig =>
   (entry as CustomImporterConfig | null)?.schemaVersion === SUPPORTED_SCHEMA_VERSION;
 
-const parse = (raw: string | null): CustomImporterConfig[] => parseAll(raw).filter(isSupported);
-
 export interface ICustomImporterRepository {
   /** All user-defined importer configs, in creation order. */
   list(): Promise<CustomImporterConfig[]>;
@@ -51,7 +49,7 @@ export const createCustomImporterRepository = (storage: IStorage): ICustomImport
   };
 
   return {
-    list: async () => parse(await storage.get(KEY)),
+    list: async () => parseAll(await storage.get(KEY)).filter(isSupported),
     save: (config) =>
       update((configs) =>
         configs.some((c) => c.id === config.id)

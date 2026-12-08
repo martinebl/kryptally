@@ -23,6 +23,14 @@ const csvFile = (name: string) => ({ name, mimeType: 'text/csv', buffer: Buffer.
 
 const nav = (page: Page) => page.locator('header nav');
 
+const openImporters = (page: Page) => nav(page).getByRole('button', { name: 'Importers' }).click();
+
+const openNewImporter = async (page: Page) => {
+  await page.goto('/');
+  await openImporters(page);
+  await page.getByRole('button', { name: 'New importer' }).click();
+};
+
 test('creates a custom importer and imports a file with it', async ({ page }) => {
   await page.route(/api\.coingecko\.com|api\.frankfurter\.(app|dev)/, (route) => route.abort());
 
@@ -33,7 +41,7 @@ test('creates a custom importer and imports a file with it', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Import transactions' })).toBeVisible();
 
   // ── 2. Build the importer from a sample file ──────────────────────────
-  await nav(page).getByRole('button', { name: 'Importers' }).click();
+  await openImporters(page);
   await page.getByRole('button', { name: 'New importer' }).click();
   await expect(page.getByRole('heading', { name: 'New importer' })).toBeVisible();
 
@@ -80,7 +88,7 @@ test('creates a custom importer and imports a file with it', async ({ page }) =>
   await expect(page.getByText('3 new · 0 duplicates skipped')).toBeVisible();
 
   // ── 4. Editing it keeps its own name available ────────────────────────
-  await nav(page).getByRole('button', { name: 'Importers' }).click();
+  await openImporters(page);
   await page.getByRole('listitem').filter({ hasText: IMPORTER_NAME }).getByRole('button', { name: 'Edit' }).click();
   await expect(page.getByRole('heading', { name: 'Edit importer' })).toBeVisible();
   await expect(page.getByText('already the name of another importer')).toHaveCount(0);
@@ -90,13 +98,13 @@ test('creates a custom importer and imports a file with it', async ({ page }) =>
 
   // ── 5. The importer survives a reload (stored in IndexedDB) ───────────
   await page.reload();
-  await nav(page).getByRole('button', { name: 'Importers' }).click();
+  await openImporters(page);
   await expect(page.getByText(IMPORTER_NAME)).toBeVisible();
 });
 
 test('an unticked identifying column stays available to tick again without a sample', async ({ page }) => {
   await page.goto('/');
-  await nav(page).getByRole('button', { name: 'Importers' }).click();
+  await openImporters(page);
   await page.getByRole('listitem').filter({ hasText: 'Ledger' }).getByRole('button', { name: 'Duplicate to edit' }).click();
   await expect(page.getByRole('heading', { name: 'Duplicate importer' })).toBeVisible();
   await expect(page.getByText('A copy of the built-in Ledger importer.')).toBeVisible();
@@ -113,9 +121,7 @@ test('an unticked identifying column stays available to tick again without a sam
 });
 
 test('a new importer lists what is missing as a to-do until Save is tried', async ({ page }) => {
-  await page.goto('/');
-  await nav(page).getByRole('button', { name: 'Importers' }).click();
-  await page.getByRole('button', { name: 'New importer' }).click();
+  await openNewImporter(page);
 
   await expect(page.getByText(/To finish · \d of \d done/)).toBeVisible();
   await expect(page.getByText('Give the importer a name.')).toHaveCount(0);
@@ -134,9 +140,7 @@ test('a new importer lists what is missing as a to-do until Save is tried', asyn
 });
 
 test('picks the date format that reads the sample once the date column is known', async ({ page }) => {
-  await page.goto('/');
-  await nav(page).getByRole('button', { name: 'Importers' }).click();
-  await page.getByRole('button', { name: 'New importer' }).click();
+  await openNewImporter(page);
 
   const sample = ['Date,Coin,Qty,Total', '17.08.2022 14:05,BTC,0.031,612.40 EUR', '29.01.2023 09:48,ETH,0.84,1290.15 EUR'].join('\n');
   await page.getByLabel('Sample file').setInputFiles({ name: 'dotted.csv', mimeType: 'text/csv', buffer: Buffer.from(sample) });

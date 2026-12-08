@@ -4,10 +4,10 @@
   import {
     analyzeSample,
     checklist,
-    datesReadBy,
     detectSample,
     editorStatus,
     fitDateFormats,
+    fittingDateFormats,
     guessDelimiter,
     isGentle,
     knownColumns,
@@ -68,7 +68,7 @@
   const shown = $derived(visibleIssues(issues, gentle));
   const items = $derived(gentle && issues.some((i) => i.kind === 'missing') ? checklist(draft, issues) : []);
   const status = $derived(editorStatus(issues, shown, items));
-  const blocked = $derived(shown.some((i) => i.sev === 'error'));
+  const blocked = $derived(status.errors > 0);
 
   const section = (s: IssueSection) => ({ badge: sectionState(issues, gentle, s), issues: shown.filter((i) => i.section === s) });
   const nameError = $derived(shown.some((i) => i.field === 'name'));
@@ -108,7 +108,7 @@
   const saveNote = $derived(
     saveError ? saveError
     : status.tone === 'todo' ? 'Save checks that everything is filled in.'
-    : blocked ? `${plural(shown.filter((i) => i.sev === 'error').length, 'problem')} to fix first`
+    : blocked ? `${plural(status.errors, 'problem')} to fix first`
     : status.tone === 'warnings' ? 'You can save with warnings.'
     : '',
   );
@@ -156,7 +156,7 @@
         {...section('format')}
         {nameError}
         hasSample={!!analysis}
-        fittingFormats={analysis ? datesReadBy(draft, analysis) : []}
+        fittingFormats={analysis ? fittingDateFormats(draft, analysis.table) : []}
       />
       <ColumnsSection
         bind:draft

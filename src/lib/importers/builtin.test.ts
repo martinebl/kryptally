@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { BUILTIN_CONFIGS, BUILTIN_IMPORTER_NAMES, builtinConfig, createBuiltinImporters, validateConfig } from '$lib/importers';
+import { BUILTIN_CONFIGS, BUILTIN_IMPORTER_NAMES, builtinConfig, createBuiltinImporters } from '$lib/importers';
+import { validateConfig } from '$lib/importers/custom';
 
 describe('built-in importers', () => {
   it('ships every built-in config in a valid state', () => {
