@@ -93,4 +93,4 @@ git tag v<new-version>
 git push origin <branch> && git push origin v<new-version>
 ```
 
-This syncs the version across `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `version.json`.
+This syncs the version across `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `version.json`, and updates both lockfiles via `npm version` and `cargo update --workspace` (needs npm and Cargo installed).

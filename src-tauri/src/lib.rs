@@ -2,11 +2,18 @@ mod binance;
 mod coinbase;
 mod revolut_x;
 mod secrets;
+mod updater;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
+            #[cfg(desktop)]
+            {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle().plugin(tauri_plugin_process::init())?;
+            }
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()
@@ -37,6 +44,7 @@ pub fn run() {
             coinbase::coinbase_save_credentials,
             coinbase::coinbase_clear_credentials,
             coinbase::coinbase_has_credentials,
+            updater::updater_supported,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

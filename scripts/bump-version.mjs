@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,20 +19,23 @@ function main() {
     process.exit(1);
   }
 
-  bumpPackageJson(root, newVersion);
+  bumpNpmPackage(root, newVersion);
   bumpTauriConf(root, newVersion);
   bumpCargoToml(root, newVersion);
+  syncCargoLock(root, newVersion);
   bumpVersionJson(root, newVersion);
 
   console.log(`Version bumped to ${newVersion} in all files.`);
 }
 
-function bumpPackageJson(root, version) {
-  const path = resolve(root, "package.json");
-  const json = JSON.parse(readFileSync(path, "utf-8"));
-  json.version = version;
-  writeFileSync(path, JSON.stringify(json, null, 2) + "\n");
-  console.log(`  ✓ package.json → ${version}`);
+// npm.cmd / cargo.exe on Windows are only resolved through a shell.
+const run = (command, args, cwd) =>
+  execFileSync(command, args, { cwd, stdio: "inherit", shell: process.platform === "win32" });
+
+/** npm's own bump: updates package.json and package-lock.json together. */
+function bumpNpmPackage(root, version) {
+  run("npm", ["version", version, "--no-git-tag-version", "--allow-same-version"], root);
+  console.log(`  ✓ package.json + package-lock.json → ${version}`);
 }
 
 function bumpTauriConf(root, version) {
@@ -51,6 +55,12 @@ function bumpCargoToml(root, version) {
   );
   writeFileSync(path, bumped);
   console.log(`  ✓ src-tauri/Cargo.toml → ${version}`);
+}
+
+/** Lets Cargo record the new Cargo.toml version in Cargo.lock, without touching dependencies. */
+function syncCargoLock(root, version) {
+  run("cargo", ["update", "--workspace", "--offline"], resolve(root, "src-tauri"));
+  console.log(`  ✓ src-tauri/Cargo.lock → ${version}`);
 }
 
 function bumpVersionJson(root, version) {

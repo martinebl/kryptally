@@ -14,6 +14,7 @@
   import TestResultsPage from '$lib/components/TestResultsPage.svelte'
   import CoinDisambiguator from '$lib/components/CoinDisambiguator.svelte'
   import ThemeToggle from '$lib/components/common/ThemeToggle.svelte'
+  import UpdateButton from '$lib/components/common/UpdateButton.svelte'
   import { availableCountries, findCountry, allowedCostBasisMethods } from '$lib/rules';
   import { createCustomImporterRepository, createIndexedDBStorage, createPriceRepository, createTransactionRepository } from '$lib/storage';
   import { initTheme } from '$lib/theme';
@@ -250,7 +251,10 @@
   <footer class="mt-auto border-t border-border bg-surface">
     <div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 px-6 py-7 text-meta text-text-muted">
       <span>Kryptally</span>
-      <span class="font-mono text-text-faint">v{version} · AGPL-3.0 licensed</span>
+      <div class="flex flex-wrap items-center gap-4">
+        <UpdateButton />
+        <span class="font-mono text-text-faint">v{version} · AGPL-3.0 licensed</span>
+      </div>
     </div>
   </footer>
 </div>
