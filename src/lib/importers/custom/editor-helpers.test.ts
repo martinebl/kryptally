@@ -8,6 +8,8 @@ describe('emptyConfig', () => {
     expect(c).toMatchObject({
       schemaVersion: 1, id: 'id-1', name: '', header: { mode: 'auto' }, delimiter: ',',
       decimalSeparator: '.', dateFormats: ['iso'], type: { mode: 'column', rules: [] }, preprocessors: [],
+      // Most exports write the currency next to the number ("0.002 EUR").
+      quoteCurrency: { mode: 'embedded' },
     });
   });
 });

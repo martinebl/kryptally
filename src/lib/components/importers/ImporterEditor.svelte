@@ -7,6 +7,7 @@
     datesReadBy,
     detectSample,
     editorStatus,
+    fitDateFormats,
     guessDelimiter,
     isGentle,
     knownColumns,
@@ -86,7 +87,12 @@
       draft.delimiter = guessDelimiter(csv);
     }
     sample = { name: file.name, csv };
+    draft = fitDates(draft);
   };
+
+  /** Selects a date format that reads the sample, when the selected ones can't and the choice is unambiguous. */
+  const fitDates = (c: CustomImporterConfig): CustomImporterConfig =>
+    sample ? fitDateFormats(c, analyzeSample(c, sample.csv).table) : c;
 
   const save = async () => {
     if (errors.length > 0) {
@@ -164,6 +170,7 @@
         {gentle}
         headers={analysis?.headers ?? []}
         firstRow={analysis?.table.rows[0]}
+        {fitDates}
       />
       <TypeSection bind:draft {...section('type')} stats={typeStats} />
       <CurrencySection bind:draft {...section('currencies')} examples={analysis ? workedExamples(rows) : undefined} />

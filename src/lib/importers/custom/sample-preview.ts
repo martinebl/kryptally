@@ -1,12 +1,12 @@
 import type BigNumber from 'bignumber.js';
 import type { CustomImporterConfig, DateFormatId, RowKind, Transaction } from '$lib/types';
-import { DATE_FORMAT_IDS } from '$lib/types';
 import { isIsoFiat } from '$lib/converters/fiat-currencies';
 import type { Table } from '$lib/importers/custom/csv-table';
 import { readHeaders, readTable } from '$lib/importers/custom/csv-table';
 import { createCustomImporter } from '$lib/importers/custom/create-custom-importer';
 import { mapRow, resolveRowKind } from '$lib/importers/custom/row-to-transaction';
-import { readsDate } from '$lib/importers/custom/parse-date';
+import { parseMoneyCell } from '$lib/importers/custom/parse-number';
+import { fittingDateFormats, unreadDate } from '$lib/importers/custom/date-fit';
 import type { ColumnRole } from '$lib/importers/custom/column-roles';
 import { COLUMN_ROLES, columnForRole, coreColumns } from '$lib/importers/custom/column-roles';
 import { typeValueStats } from '$lib/importers/custom/type-rules';
@@ -129,14 +129,9 @@ export const detectSample = (config: CustomImporterConfig, csv: string): Detecti
   return { recognised, missing: recognised ? [] : config.requiredColumns.filter((c) => !headers.includes(c)) };
 };
 
-const firstDateValue = (config: CustomImporterConfig, table: Table): string | undefined =>
-  table.rows.map((r) => (r[config.columns.date] ?? '').trim()).find((v) => v !== '');
-
-/** Date formats that read the first date in the sample. */
-export const datesReadBy = (config: CustomImporterConfig, analysis: SampleAnalysis): DateFormatId[] => {
-  const raw = firstDateValue(config, analysis.table);
-  return raw === undefined ? [] : DATE_FORMAT_IDS.filter((f) => readsDate(raw, f, config.timezone));
-};
+/** Date formats that read every readable date in the sample. */
+export const datesReadBy = (config: CustomImporterConfig, analysis: SampleAnalysis): DateFormatId[] =>
+  fittingDateFormats(config, analysis.table);
 
 const ROLE_NOUNS: Record<ColumnRole, string> = {
   date: 'date', asset: 'asset', amount: 'amount', type: 'type', total: 'total value', price: 'unit price', fee: 'fee',
@@ -173,12 +168,29 @@ const typeWarnings = (config: CustomImporterConfig, table: Table): ConfigIssue[]
 };
 
 const dateWarnings = (config: CustomImporterConfig, analysis: SampleAnalysis): ConfigIssue[] => {
-  const raw = firstDateValue(config, analysis.table);
-  if (raw === undefined || config.dateFormats.length === 0) return [];
-  const reads = datesReadBy(config, analysis);
-  return config.dateFormats.some((f) => reads.includes(f))
+  if (config.dateFormats.length === 0) return [];
+  const unread = unreadDate(config, analysis.table);
+  return unread === undefined
     ? []
-    : [warn('format', `None of the selected date formats can read the dates in your sample, such as ${raw}.`)];
+    : [warn('format', `The selected date formats can’t read some dates in your sample, such as ${unread}.`)];
+};
+
+/** An embedded quote currency (the default) with plain numbers in the value column would drop every value. */
+const currencyWarnings = (config: CustomImporterConfig, table: Table): ConfigIssue[] => {
+  const role = config.columns.total ? 'total' : config.columns.price ? 'price' : undefined;
+  const column = role && columnForRole(config, role);
+  if (config.quoteCurrency?.mode !== 'embedded' || !role || !column || !table.headers.includes(column)) return [];
+  const cells = table.rows.map((r) => (r[column] ?? '').trim()).filter((v) => v !== '');
+  const plain = (v: string) => {
+    try {
+      return parseMoneyCell(v, config.decimalSeparator)?.currency === undefined;
+    } catch {
+      return true;
+    }
+  };
+  return cells.length > 0 && cells.every(plain)
+    ? [warn('currencies', `The quote currency should be inside the ${ROLE_NOUNS[role]}, but your sample’s values have none (such as ${cells[0]}), so they would be left out. Choose where the quote currency comes from.`)]
+    : [];
 };
 
 /** A row that can't be read (a date or number the format settings don't fit). Type mismatches are reported separately. */
@@ -195,4 +207,5 @@ export const sampleWarnings = (config: CustomImporterConfig, analysis: SampleAna
   ...rowWarnings(config, analysis.table),
   ...columnWarnings(config, analysis.headers),
   ...typeWarnings(config, analysis.table),
+  ...currencyWarnings(config, analysis.table),
 ];

@@ -10,13 +10,15 @@
     example: string | undefined;
     /** A sample header to use instead, when this column isn't in the sample. */
     suggestion: string | undefined;
+    /** A role this unused column's name suggests. */
+    suggestedRole: ColumnRole | undefined;
     onrole: (role: ColumnRole | null, replacing: ColumnRole | undefined) => void;
     ontoggle: () => void;
     onremove: () => void;
     onrename: (to: string) => void;
   }
 
-  const { row, example, suggestion, onrole, ontoggle, onremove, onrename }: Props = $props();
+  const { row, example, suggestion, suggestedRole, onrole, ontoggle, onremove, onrename }: Props = $props();
 
   const primary = $derived(row.roles[0]);
   const used = $derived(row.roles.length > 0 || row.required);
@@ -69,6 +71,12 @@
         <option value={role}>{ROLE_LABELS[role]}</option>
       {/each}
     </select>
+    {#if suggestedRole && !primary}
+      <span class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
+        Looks like
+        <button type="button" class={LINK_BUTTON} onclick={() => onrole(suggestedRole, undefined)} aria-label="Use {row.name} as {ROLE_LABELS[suggestedRole]}">{ROLE_LABELS[suggestedRole]}</button>
+      </span>
+    {/if}
     {#each row.roles.slice(1) as role (role)}
       <span class="mt-1 mr-1 inline-flex items-center gap-1 rounded-md border border-border px-1.5 text-xs text-text">
         also {ROLE_LABELS[role]}

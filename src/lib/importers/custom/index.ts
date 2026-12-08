@@ -22,6 +22,9 @@ export {
   toggleRequired,
 } from '$lib/importers/custom/column-roles';
 export type { ColumnRole, ColumnRow } from '$lib/importers/custom/column-roles';
+export { applySuggestions, guessRole, suggestRoles } from '$lib/importers/custom/column-suggestions';
+export type { ColumnSuggestion } from '$lib/importers/custom/column-suggestions';
+export { fitDateFormats, fittingDateFormats } from '$lib/importers/custom/date-fit';
 export { guessKind, ruleForValue, typeValueStats } from '$lib/importers/custom/type-rules';
 export type { TypeStats, TypeValueStat } from '$lib/importers/custom/type-rules';
 export {

@@ -13,6 +13,8 @@ export const emptyConfig = (id: string): CustomImporterConfig => ({
   timezone: 'utc',
   columns: { date: '', asset: '', amount: '' },
   type: { mode: 'column', rules: [] },
+  // Most exports write the currency next to the number ("0.002 EUR"); a plain number gets a warning.
+  quoteCurrency: { mode: 'embedded' },
   preprocessors: [],
 });
 

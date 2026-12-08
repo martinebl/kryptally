@@ -106,7 +106,7 @@ describe('detectSample', () => {
 });
 
 describe('datesReadBy', () => {
-  it('lists the formats that read the first date in the sample', () => {
+  it('lists the formats that read the dates in the sample', () => {
     const formats = datesReadBy(config(), analyzeSample(config(), CSV));
     expect(formats).toContain('YYYY-MM-DD HH:mm:ss');
     expect(formats).not.toContain('DD.MM.YYYY HH:mm');
@@ -145,9 +145,18 @@ describe('sampleWarnings', () => {
     );
   });
 
+  it('warns when the quote currency is inside the value but the sample’s values carry none', () => {
+    const embedded: CustomImporterConfig = { ...config(), quoteCurrency: { mode: 'embedded' } };
+    expect(warningsFor(embedded)).toContain(
+      'warn currencies: The quote currency should be inside the total value, but your sample’s values have none (such as 6100,50), so they would be left out. Choose where the quote currency comes from.',
+    );
+    const withCode = CSV.replace('6100,50', '6100,50 EUR');
+    expect(sampleWarnings(embedded, analyzeSample(embedded, withCode)).filter((w) => w.section === 'currencies')).toEqual([]);
+  });
+
   it('warns when no selected date format reads the sample', () => {
     expect(warningsFor({ ...config(), dateFormats: ['DD.MM.YYYY HH:mm'] })).toContain(
-      'warn format: None of the selected date formats can read the dates in your sample, such as 2023-04-11 09:14:02.',
+      'warn format: The selected date formats can’t read some dates in your sample, such as 2023-04-11 09:14:02.',
     );
   });
 });

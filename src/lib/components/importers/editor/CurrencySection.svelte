@@ -22,10 +22,10 @@
   type FeeMode = FeeCurrencySource['mode'] | 'auto';
 
   const QUOTE_MODES: { value: QuoteMode; label: string }[] = [
-    { value: 'none', label: 'Not in the file' },
-    { value: 'fixed', label: 'Same for every row' },
-    { value: 'column', label: 'From a column' },
     { value: 'embedded', label: 'Inside the value (“12 EUR”)' },
+    { value: 'column', label: 'From a column' },
+    { value: 'fixed', label: 'Same for every row' },
+    { value: 'none', label: 'Not in the file' },
   ];
 
   const FEE_MODES: { value: FeeMode; label: string }[] = [

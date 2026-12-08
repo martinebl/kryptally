@@ -19,6 +19,9 @@
 
   let { draft = $bindable(), badge, issues, nameError, hasSample, fittingFormats }: Props = $props();
 
+  /** The sample has dates a format could read, but no selected format reads them all. */
+  const unpicked = $derived(fittingFormats.length > 0 && !draft.dateFormats.some((f) => fittingFormats.includes(f)));
+
   const toggleDateFormat = (format: DateFormatId) => {
     draft.dateFormats = draft.dateFormats.includes(format)
       ? draft.dateFormats.filter((f) => f !== format)
@@ -105,6 +108,13 @@
         </button>
       {/each}
     </div>
+    {#if unpicked}
+      <p class="mt-2 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs leading-relaxed text-text-heading" role="note">
+        Pick a format marked ✓ so the dates in your sample can be read.{fittingFormats.includes('DD/MM/YYYY HH:mm') && fittingFormats.includes('MM/DD/YYYY HH:mm')
+          ? ' Both day-first and month-first fit, so choose the one your exchange uses: 07/03 is 7 March day-first, 3 July month-first.'
+          : ''}
+      </p>
+    {/if}
   </fieldset>
 
   <div>

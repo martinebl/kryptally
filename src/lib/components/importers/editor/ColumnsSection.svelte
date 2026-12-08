@@ -4,17 +4,19 @@
   import {
     COLUMN_ROLES,
     addColumn,
+    applySuggestions,
     columnForRole,
     columnRows,
     removeColumn,
     renameColumn,
     setRole,
     suggestHeader,
+    suggestRoles,
     toggleRequired,
   } from '$lib/importers/custom';
   import EditorSection from '$lib/components/importers/editor/EditorSection.svelte';
   import ColumnTableRow from '$lib/components/importers/editor/ColumnTableRow.svelte';
-  import { ROLE_LABELS } from '$lib/components/importers/labels';
+  import { ROLE_LABELS, plural } from '$lib/components/importers/labels';
   import { MONO_INPUT, SECONDARY_BUTTON } from '$lib/components/importers/styles';
 
   interface Props {
@@ -28,16 +30,24 @@
     headers: string[];
     /** The sample's first data row, by header. */
     firstRow: Record<string, string> | undefined;
+    /** Picks a date format for the sample's dates; applied when the date column changes. */
+    fitDates: (c: CustomImporterConfig) => CustomImporterConfig;
   }
 
-  let { draft = $bindable(), listed = $bindable(), badge, issues, gentle, headers, firstRow }: Props = $props();
+  let { draft = $bindable(), listed = $bindable(), badge, issues, gentle, headers, firstRow, fitDates }: Props = $props();
 
   let newColumn = $state('');
 
   const hasSample = $derived(headers.length > 0);
   const rows = $derived(columnRows(draft, headers, listed));
   const coreRoleSet = $derived(new Set(['date', 'asset', 'amount', ...(draft.type.mode === 'column' ? ['type'] : [])]));
+  const suggestions = $derived(suggestRoles(draft, headers));
+  const suggestedRoles = $derived(new Map(suggestions.map((s) => [s.column, s.role])));
   const stripRoles = $derived(COLUMN_ROLES.filter((r) => r !== 'feeCurrency' && (r !== 'type' || draft.type.mode === 'column')));
+
+  const edit = (next: CustomImporterConfig) => {
+    draft = next.columns.date !== draft.columns.date ? fitDates(next) : next;
+  };
 
   const add = () => {
     const name = newColumn.trim();
@@ -48,12 +58,12 @@
   };
 
   const remove = (name: string) => {
-    draft = removeColumn(draft, name);
+    edit(removeColumn(draft, name));
     listed = listed.filter((c) => c !== name);
   };
 
   const rename = (from: string, to: string) => {
-    draft = renameColumn(draft, from, to);
+    edit(renameColumn(draft, from, to));
     listed = listed.filter((c) => c !== from);
   };
 </script>
@@ -83,6 +93,15 @@
     {/each}
   </ul>
 
+  {#if suggestions.length > 1}
+    <div class="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-bg-card px-3.5 py-2.5 text-sm text-text">
+      <span>{plural(suggestions.length, 'column')} in your sample have names that suggest a role.</span>
+      <button type="button" class={SECONDARY_BUTTON} onclick={() => edit(applySuggestions(draft, suggestions))}>
+        Use {suggestions.length} suggested roles
+      </button>
+    </div>
+  {/if}
+
   <div class="overflow-x-auto rounded-lg border border-border">
     <table class="w-full min-w-xl text-left">
       <caption class="sr-only">Columns in the file</caption>
@@ -100,7 +119,8 @@
             {row}
             example={firstRow ? (firstRow[row.name] ?? '').trim() : undefined}
             suggestion={row.inSample === false ? suggestHeader(row.name, headers) : undefined}
-            onrole={(role, replacing) => { draft = setRole(draft, row.name, role, replacing); }}
+            suggestedRole={suggestedRoles.get(row.name)}
+            onrole={(role, replacing) => edit(setRole(draft, row.name, role, replacing))}
             ontoggle={() => { draft = toggleRequired(draft, row.name); }}
             onremove={() => remove(row.name)}
             onrename={(to) => rename(row.name, to)}

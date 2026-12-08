@@ -41,12 +41,14 @@ test('creates a custom importer and imports a file with it', async ({ page }) =>
   await expect(page.getByRole('radio', { name: 'Semicolon ;' })).toBeChecked();
 
   await page.locator('#importer-name').fill(IMPORTER_NAME);
-  const role = (column: string, value: string) => page.getByRole('combobox', { name: `Role of ${column}` }).selectOption(value);
-  await role('Executed At', 'date');
-  await role('Coin', 'asset');
-  await role('Qty', 'amount');
-  await role('Total', 'total');
-  await role('Side', 'type');
+  // Every column's role is guessed from its name.
+  await page.getByRole('button', { name: 'Use 5 suggested roles' }).click();
+  const role = (column: string) => page.getByRole('combobox', { name: `Role of ${column}` });
+  await expect(role('Executed At')).toHaveValue('date');
+  await expect(role('Side')).toHaveValue('type');
+  await expect(role('Coin')).toHaveValue('asset');
+  await expect(role('Qty')).toHaveValue('amount');
+  await expect(role('Total')).toHaveValue('total');
   await expect(page.getByText('Recognised by 4 columns:')).toBeVisible();
 
   // Both type values are unmatched until rules are added for them.
@@ -129,4 +131,25 @@ test('a new importer lists what is missing as a to-do until Save is tried', asyn
 
   await page.locator('#importer-name').fill('Ledger');
   await expect(page.getByText('“Ledger” is already the name of another importer. Choose another name.').first()).toBeVisible();
+});
+
+test('picks the date format that reads the sample once the date column is known', async ({ page }) => {
+  await page.goto('/');
+  await nav(page).getByRole('button', { name: 'Importers' }).click();
+  await page.getByRole('button', { name: 'New importer' }).click();
+
+  const sample = ['Date,Coin,Qty,Total', '17.08.2022 14:05,BTC,0.031,612.40 EUR', '29.01.2023 09:48,ETH,0.84,1290.15 EUR'].join('\n');
+  await page.getByLabel('Sample file').setInputFiles({ name: 'dotted.csv', mimeType: 'text/csv', buffer: Buffer.from(sample) });
+
+  const dotted = page.getByRole('button', { name: /DD\.MM\.YYYY HH:mm/ });
+  await expect(dotted).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Use 4 suggested roles' }).click();
+  await expect(dotted).toHaveAttribute('aria-pressed', 'true');
+
+  // Every row is a buy (default kind); the quote currency is read from the value by default.
+  await page.getByRole('radiogroup', { name: 'Where the transaction type comes from' }).getByRole('radio', { name: 'Same for every row' }).click();
+  const preview = page.getByRole('table', { name: 'Preview of the first rows' });
+  await expect(preview.getByRole('row').nth(1).getByRole('cell')).toHaveText([
+    '2', '2022-08-17', 'Buy', '612.4 EUR', '0.031 BTC', '—', '612.4 EUR',
+  ]);
 });
