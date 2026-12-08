@@ -199,7 +199,7 @@
     </aside>
   </div>
 
-  <div class="sticky bottom-0 z-10 -mx-6 mt-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-2.5 border-t border-border bg-surface px-6 py-3">
+  <div class="full-bleed-bar sticky bottom-0 z-10 -mx-6 mt-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-2.5 px-6 py-3">
     <span class="mr-auto text-sm {saveError || (blocked && status.tone !== 'todo') ? 'text-danger' : 'text-text'}">{saveNote}</span>
     <button type="button" class={SECONDARY_BUTTON} onclick={onCancel}>Cancel</button>
     <button type="button" class={PRIMARY_BUTTON} disabled={blocked || saving} onclick={save}>

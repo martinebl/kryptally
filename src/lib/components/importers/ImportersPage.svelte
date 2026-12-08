@@ -81,7 +81,8 @@
   </li>
 {/snippet}
 
-<section class="py-16">
+<!-- The editor's save bar ends the page, resting on the site footer when scrolled to the bottom. -->
+<section class="pt-16 {editing ? '' : 'pb-16'}">
   {#if editing}
     {#key editing.config.id}
       <ImporterEditor

@@ -197,3 +197,12 @@
     appearance: none;
   }
 }
+
+/*
+ * A bar inside the page column whose background and top border reach the window
+ * edges. border-image paints outside the box without widening the page, so there
+ * is no horizontal scrollbar, and the contents stay aligned with the column.
+ */
+@utility full-bleed-bar {
+  border-image: linear-gradient(to bottom, var(--color-border) 0 1px, var(--color-surface) 1px) 0 fill / 0 / 0 100vw;
+}
