@@ -1,11 +1,7 @@
 <script lang="ts">
-  import type { Transaction } from '$lib/types';
+  import type { CustomImporterConfig, Transaction } from '$lib/types';
   import type { CountryConfig } from '$lib/types/tax-rules';
-  import { LedgerImporter } from '$lib/importers/ledger';
-  import { BinanceImporter } from '$lib/importers/binance';
-  import { RevolutXImporter } from '$lib/importers/revolut-x';
-  import { CoinbaseImporter } from '$lib/importers/coinbase';
-  import { CoinbaseProImporter } from '$lib/importers/coinbase-pro';
+  import { createBuiltinImporters, createCustomImporter } from '$lib/importers';
   import { BinanceLiveSource, RevolutXLiveSource, CoinbaseLiveSource } from '$lib/sources';
   import CsvImporter from '$lib/components/CsvImporter.svelte';
   import LiveImporter from '$lib/components/LiveImporter.svelte';
@@ -18,6 +14,7 @@
   import type { PricesByAsset } from '$lib/converters/csv-prices';
   import type { IStorage } from '$lib/storage';
   import { isTauri } from '$lib/runtime';
+  import { INLINE_LINK } from '$lib/components/common/styles';
 
   interface Props {
     onImport: (transactions: Transaction[]) => Promise<{ newCount: number; dupCount: number }>;
@@ -27,17 +24,14 @@
     storedTransactionCount: number;
     onClearHistory: () => void;
     storage: IStorage;
+    /** User-defined importer configs, listed after the built-ins. */
+    customImporters: CustomImporterConfig[];
   }
 
-  const { onImport, onNavigate, pricesByAsset, countryConfig, storedTransactionCount, onClearHistory, storage }: Props = $props();
+  const { onImport, onNavigate, pricesByAsset, countryConfig, storedTransactionCount, onClearHistory, storage, customImporters }: Props = $props();
 
-  const importers = [
-    new LedgerImporter(),
-    new BinanceImporter(),
-    new RevolutXImporter(),
-    new CoinbaseImporter(),
-    new CoinbaseProImporter(),
-  ];
+  const builtinImporters = createBuiltinImporters();
+  const importers = $derived([...builtinImporters, ...customImporters.map((c) => createCustomImporter(c))]);
 
   const liveSources = [new BinanceLiveSource(), new RevolutXLiveSource(), new CoinbaseLiveSource()];
 
@@ -151,6 +145,14 @@
 
       {#if activeTab === 'csv'}
         <CsvImporter {importers} onConfirm={handleEnrich} onFileSelected={handleCsvFileSelected} />
+        <p class="mt-4 text-sm text-text">
+          Exchange not listed?
+          <button
+            type="button"
+            class={INLINE_LINK}
+            onclick={() => onNavigate('importers')}
+          >Create a custom importer</button> for its CSV export.
+        </p>
       {:else}
         <!-- Live exchange tab -->
         {#if isTauri()}

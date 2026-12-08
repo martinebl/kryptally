@@ -87,6 +87,12 @@
   --spacing-section-lg: 34px;
   --spacing-section-sm: 18px;
   --spacing-chip-input: 42px;
+  /* Importer editor: the side panel, and how tall it may get while sticky (leaves room for the save bar) */
+  --spacing-editor-aside: 400px;
+  --spacing-editor-aside-max: calc(100svh - 6rem);
+
+  /* Breakpoints */
+  --breakpoint-editor: 940px;
 
   /* Font sizes */
   --text-nav: 15px;
@@ -190,4 +196,13 @@
   button {
     appearance: none;
   }
+}
+
+/*
+ * A bar inside the page column whose background and top border reach the window
+ * edges. border-image paints outside the box without widening the page, so there
+ * is no horizontal scrollbar, and the contents stay aligned with the column.
+ */
+@utility full-bleed-bar {
+  border-image: linear-gradient(to bottom, var(--color-border) 0 1px, var(--color-surface) 1px) 0 fill / 0 / 0 100vw;
 }
