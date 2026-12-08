@@ -6,7 +6,7 @@
   import Segmented from '$lib/components/importers/editor/Segmented.svelte';
   import CurrencyExamples from '$lib/components/importers/editor/CurrencyExamples.svelte';
   import { SECTION_IDS } from '$lib/components/importers/labels';
-  import { HINT, INPUT, LABEL, MONO_INPUT, SELECT } from '$lib/components/importers/styles';
+  import { FIELD_DESC, FIELD_TITLE, HINT, INPUT, LABEL, MONO_INPUT, SELECT } from '$lib/components/common/styles';
 
   interface Props {
     draft: CustomImporterConfig;
@@ -69,8 +69,8 @@
 
 <EditorSection section="currencies" number={4} title="Currencies & options" badge={badge} {issues}>
   <div class="mb-5">
-    <span class="text-sm font-semibold text-text-heading">Quote currency</span>
-    <p class="mb-2 text-xs leading-relaxed text-text">
+    <span class={FIELD_TITLE}>Quote currency</span>
+    <p class="mb-2 {FIELD_DESC}">
       The currency that Total value and Unit price are in. A crypto quote (BTC, USDT…) turns a buy or sell into a crypto-to-crypto trade.
     </p>
     <Segmented
@@ -120,7 +120,7 @@
           <input type="checkbox" class="mt-1 size-4 shrink-0 accent-accent" checked={draft.preprocessors.includes(p.id)} onchange={() => togglePreprocessor(p.id)} />
           <span>
             <span class="block text-sm text-text-heading">{p.label}</span>
-            <span class="block text-xs leading-relaxed text-text">{p.description}</span>
+            <span class="block {FIELD_DESC}">{p.description}</span>
           </span>
         </label>
       {/each}

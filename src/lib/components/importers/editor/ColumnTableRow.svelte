@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { ColumnRole, ColumnRow } from '$lib/importers/custom';
-  import { COLUMN_ROLES } from '$lib/importers/custom';
-  import { ROLE_LABELS } from '$lib/components/importers/labels';
-  import { LINK_BUTTON, MUTED_LINK_BUTTON, SELECT } from '$lib/components/importers/styles';
+  import { COLUMN_ROLES, ROLE_LABELS } from '$lib/importers/custom';
+  import { LINK_BUTTON, MUTED_LINK_BUTTON, SELECT } from '$lib/components/common/styles';
 
   interface Props {
     row: ColumnRow;
@@ -25,7 +24,7 @@
   const missing = $derived(row.inSample === false);
 </script>
 
-<tr class="border-t border-border-soft {missing ? 'bg-warning-bg' : ''}">
+<!-- The cells of one row in the Columns table; `Table` draws the row itself. -->
   <td class="px-3.5 py-2 align-middle">
     {#if row.locked}
       <span class="inline-flex items-center gap-1.5 text-xs text-text-heading" title="Always required: this column holds the {ROLE_LABELS[primary ?? 'date'].toLowerCase()}">
@@ -84,4 +83,3 @@
       </span>
     {/each}
   </td>
-</tr>

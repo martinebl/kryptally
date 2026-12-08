@@ -11,6 +11,21 @@ export const COLUMN_ROLES: readonly ColumnRole[] = [
   'date', 'asset', 'amount', 'type', 'total', 'price', 'fee', 'quoteCurrency', 'feeCurrency', 'txId', 'notes',
 ];
 
+/** What each role is called, in the editor and in messages about it. */
+export const ROLE_LABELS: Record<ColumnRole, string> = {
+  date: 'Date',
+  asset: 'Asset',
+  amount: 'Amount',
+  type: 'Type',
+  total: 'Total value',
+  price: 'Unit price',
+  fee: 'Fee',
+  quoteCurrency: 'Quote currency',
+  feeCurrency: 'Fee currency',
+  txId: 'Transaction id',
+  notes: 'Notes',
+};
+
 /** Mapping keys that must be strings (never undefined) in `ColumnMapping`. */
 const MANDATORY_KEYS: ReadonlySet<ColumnRole> = new Set(['date', 'asset', 'amount']);
 
@@ -148,12 +163,4 @@ export const columnRows = (
     required: c.requiredColumns.includes(name),
     inSample: hasSample ? inSample.has(name) : undefined,
   }));
-};
-
-/** A sample header that starts with the column's first word, as a likely fix for a typo or renamed header. */
-export const suggestHeader = (column: string, sampleHeaders: readonly string[]): string | undefined => {
-  const firstWord = column.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
-  return firstWord === ''
-    ? undefined
-    : sampleHeaders.find((h) => h !== column && h.toLowerCase().startsWith(firstWord));
 };

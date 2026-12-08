@@ -2,7 +2,7 @@
   import type { CustomImporterConfig } from '$lib/types';
   import type { WorkedExample } from '$lib/importers/custom';
   import { describeExample } from '$lib/components/importers/labels';
-  import { PANEL_TITLE } from '$lib/components/importers/styles';
+  import { BODY, PANEL_TITLE } from '$lib/components/common/styles';
 
   interface Props {
     draft: CustomImporterConfig;
@@ -35,13 +35,13 @@
 <div class="mb-5 rounded-lg bg-bg-card px-3.5 py-3">
   <p class="{PANEL_TITLE} mb-2">{examples ? 'How your sample is read' : 'Example'}</p>
   {#if !examples}
-    <p class="text-sm leading-relaxed text-text">{summary}</p>
+    <p class={BODY}>{summary}</p>
   {:else if examples.length === 0}
-    <p class="text-sm leading-relaxed text-text">No row in your sample has a value or a fee to show yet.</p>
+    <p class={BODY}>No row in your sample has a value or a fee to show yet.</p>
   {:else}
     <ul>
       {#each examples as e (e.reason)}
-        <li class="flex flex-wrap gap-x-2.5 gap-y-1 py-0.5 text-sm leading-relaxed text-text">
+        <li class="flex flex-wrap gap-x-2.5 gap-y-1 py-0.5 {BODY}">
           <span class="min-w-14 font-mono text-xs leading-relaxed text-text-muted">Line {e.line}</span>
           <span class="flex-1 basis-64">{describeExample(e, draft.feeCurrency === undefined)}</span>
         </li>

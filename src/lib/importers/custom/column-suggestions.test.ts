@@ -3,7 +3,7 @@ import type { CustomImporterConfig } from '$lib/types';
 import { BUILTIN_CONFIGS } from '$lib/importers/builtin';
 import { emptyConfig } from '$lib/importers/custom/editor-helpers';
 import { columnForRole, COLUMN_ROLES, coreColumns, setRole } from '$lib/importers/custom/column-roles';
-import { applySuggestions, guessRole, suggestRoles } from '$lib/importers/custom/column-suggestions';
+import { applySuggestions, guessRole, suggestHeader, suggestRoles } from '$lib/importers/custom/column-suggestions';
 
 const blank = (): CustomImporterConfig => emptyConfig('x');
 
@@ -11,26 +11,51 @@ const asMap = (c: CustomImporterConfig, headers: string[]) =>
   Object.fromEntries(suggestRoles(c, headers).map((s) => [s.column, s.role]));
 
 describe('guessRole', () => {
+  // Guesses that worked before the matching was reworked: they must keep working.
   it.each([
-    ['Date', 'date'], ['Timestamp', 'date'], ['created_at', 'date'], ['Operation Date', 'date'], ['Time (UTC)', 'date'], ['Executed At', 'date'],
-    ['Type', 'type'], ['Side', 'type'], ['Transaction Type', 'type'],
-    ['Asset', 'asset'], ['Coin', 'asset'], ['Symbol', 'asset'], ['Currency', 'asset'], ['Currency Ticker', 'asset'], ['size unit', 'asset'],
+    ['Date', 'date'], ['Timestamp', 'date'], ['created_at', 'date'], ['Created At', 'date'], ['Operation Date', 'date'],
+    ['Time (UTC)', 'date'], ['UTC_Time', 'date'], ['Executed At', 'date'], ['Date (UTC)', 'date'],
+    ['Type', 'type'], ['Side', 'type'], ['Transaction Type', 'type'], ['Order Type', 'type'], ['Operation', 'type'],
+    ['Asset', 'asset'], ['Coin', 'asset'], ['Symbol', 'asset'], ['Currency', 'asset'], ['Currency Ticker', 'asset'],
+    ['size unit', 'asset'], ['Base Asset', 'asset'], ['Token', 'asset'],
     ['Amount', 'amount'], ['Quantity', 'amount'], ['Qty', 'amount'], ['Quantity Transacted', 'amount'], ['size', 'amount'],
-    ['Price', 'price'], ['Unit Price', 'price'], ['Price at Transaction', 'price'], ['Rate', 'price'],
-    ['Total', 'total'], ['Total (inclusive of fees and/or spread)', 'total'], ['Value', 'total'], ['Countervalue at Operation Date', 'total'],
-    ['Fee', 'fee'], ['Fees and/or Spread', 'fee'], ['Operation Fees', 'fee'], ['Commission', 'fee'],
-    ['Price Currency', 'quoteCurrency'], ['Quote Asset', 'quoteCurrency'], ['price/fee/total unit', 'quoteCurrency'], ['Countervalue Ticker', 'quoteCurrency'],
+    ['Net Amount', 'amount'], ['Crypto Amount', 'amount'], ['Amount (EUR)', 'amount'], ['Volume', 'amount'],
+    ['Price', 'price'], ['Unit Price', 'price'], ['Price at Transaction', 'price'], ['Rate', 'price'], ['Price (EUR)', 'price'],
+    ['Total', 'total'], ['Total (inclusive of fees and/or spread)', 'total'], ['Value', 'total'], ['Subtotal', 'total'],
+    ['Countervalue at Operation Date', 'total'], ['Countervalue at CSV Export', 'total'], ['Proceeds', 'total'], ['Cost', 'total'],
+    ['Fee', 'fee'], ['Fees', 'fee'], ['Fees and/or Spread', 'fee'], ['Operation Fees', 'fee'], ['Commission', 'fee'],
+    ['Fee Amount', 'fee'], ['Network Fee', 'fee'],
+    ['Price Currency', 'quoteCurrency'], ['Quote Asset', 'quoteCurrency'], ['Quote', 'quoteCurrency'], ['Fiat Currency', 'quoteCurrency'],
+    ['price/fee/total unit', 'quoteCurrency'], ['Countervalue Ticker', 'quoteCurrency'],
     ['Fee Currency', 'feeCurrency'], ['Fee Asset', 'feeCurrency'],
-    ['TxID', 'txId'], ['Transaction ID', 'txId'], ['trade id', 'txId'], ['Operation Hash', 'txId'],
-    ['Notes', 'notes'], ['Description', 'notes'],
+    ['TxID', 'txId'], ['Transaction ID', 'txId'], ['trade id', 'txId'], ['Order ID', 'txId'], ['ID', 'txId'],
+    ['Operation Hash', 'txId'], ['Transaction Hash', 'txId'], ['Reference', 'txId'],
+    ['Notes', 'notes'], ['Note', 'notes'], ['Comment', 'notes'], ['Description', 'notes'], ['Memo', 'notes'],
+  ])('guesses %s → %s', (header, role) => {
+    expect(guessRole(header)).toBe(role);
+  });
+
+  // Guesses that used to be wrong or missing.
+  it.each([
+    // "executed"/"filled" only mean a date when the header is about a time.
+    ['Executed Price', 'price'], ['Filled Qty', 'amount'], ['Filled Amount', 'amount'], ['Filled At', 'date'], ['Settled On', 'date'],
+    // What a header ends with names the thing; what it starts with may only qualify it.
+    ['Value Date', 'date'], ['Trade Time', 'date'], ['Total Fee', 'fee'], ['Total Fees', 'fee'],
+    ['Coin Amount', 'amount'], ['Token Amount', 'amount'], ['Avg. Price', 'price'], ['Average Price', 'price'],
+    ['Commission Asset', 'feeCurrency'], ['Commission Currency', 'feeCurrency'],
+    // Text in brackets only qualifies the name (a unit, a time zone, a note).
+    ['Total (incl. fees)', 'total'], ['Fee (EUR)', 'fee'], ['Amount (BTC)', 'amount'], ['Value (EUR)', 'total'],
+    // camelCase headers from API-style exports.
+    ['createdAt', 'date'], ['tradeTime', 'date'], ['orderId', 'txId'], ['feeCurrency', 'feeCurrency'], ['quoteAsset', 'quoteCurrency'],
+    ['baseAsset', 'asset'], ['executedQty', 'amount'],
   ])('guesses %s → %s', (header, role) => {
     expect(guessRole(header)).toBe(role);
   });
 
   it('leaves headers it has no idea about alone', () => {
-    expect(guessRole('Status')).toBeUndefined();
-    expect(guessRole('Account Name')).toBeUndefined();
-    expect(guessRole('portfolio')).toBeUndefined();
+    ['Status', 'Account Name', 'Account ID', 'portfolio', 'Pair', 'Market', 'Product', 'Label', 'Balance'].forEach((h) => {
+      expect([h, guessRole(h)]).toEqual([h, undefined]);
+    });
   });
 });
 
@@ -46,6 +71,13 @@ describe('suggestRoles', () => {
 
   it('gives each role to its best header only (Total beats Subtotal)', () => {
     expect(asMap(blank(), ['Subtotal', 'Total (incl. fees)'])).toEqual({ 'Total (incl. fees)': 'total' });
+  });
+
+  it('prefers a header that is exactly the keyword over one that only ends with it', () => {
+    expect(asMap(blank(), ['Value Date', 'Date'])).toEqual({ Date: 'date' });
+    expect(asMap(blank(), ['Total Fee', 'Fee'])).toEqual({ Fee: 'fee' });
+    expect(asMap(blank(), ['Avg. Price', 'Price'])).toEqual({ Price: 'price' });
+    expect(asMap(blank(), ['Coin Amount', 'Amount'])).toEqual({ Amount: 'amount' });
   });
 
   it('breaks ties by header order', () => {
@@ -91,5 +123,27 @@ describe('applySuggestions', () => {
     const c = applySuggestions(blank(), suggestRoles(blank(), ['Date', 'Coin', 'Quantity', 'Type', 'Fee']));
     expect(c.columns).toEqual({ date: 'Date', asset: 'Coin', amount: 'Quantity', type: 'Type', fee: 'Fee' });
     expect(c.requiredColumns).toEqual(coreColumns(c));
+  });
+});
+
+describe('suggestHeader', () => {
+  it('offers an unused sample header whose name suggests the missing column’s role', () => {
+    const c = setRole(blank(), 'Quantity', 'amount');
+    expect(suggestHeader(c, 'Quantity', ['Date', 'Qty'])).toBe('Qty');
+  });
+
+  it('prefers the role over a shared first word ("Fee Asset", not "Fee", for a fee currency)', () => {
+    const c = setRole(blank(), 'Fee Currency', 'feeCurrency');
+    expect(suggestHeader(c, 'Fee Currency', ['Fee', 'Fee Asset'])).toBe('Fee Asset');
+  });
+
+  it('falls back to a header that starts with the same first word', () => {
+    expect(suggestHeader(blank(), 'Account ID', ['Date', 'Account'])).toBe('Account');
+    expect(suggestHeader(blank(), 'Ref', ['Date'])).toBeUndefined();
+  });
+
+  it('never offers a header that already has a role', () => {
+    const c = setRole(setRole(blank(), 'Quantity', 'amount'), 'Qty', 'notes');
+    expect(suggestHeader(c, 'Quantity', ['Qty'])).toBeUndefined();
   });
 });

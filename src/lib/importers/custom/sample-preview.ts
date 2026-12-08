@@ -2,15 +2,17 @@ import type BigNumber from 'bignumber.js';
 import type { CustomImporterConfig, DateFormatId, RowKind, Transaction } from '$lib/types';
 import { isIsoFiat } from '$lib/converters/fiat-currencies';
 import type { Table } from '$lib/importers/custom/csv-table';
-import { readHeaders, readTable } from '$lib/importers/custom/csv-table';
+import { columnValues, readHeaders, readTable } from '$lib/importers/custom/csv-table';
 import { createCustomImporter } from '$lib/importers/custom/create-custom-importer';
 import { mapRow, resolveRowKind } from '$lib/importers/custom/row-to-transaction';
 import { parseMoneyCell } from '$lib/importers/custom/parse-number';
 import { fittingDateFormats, unreadDate } from '$lib/importers/custom/date-fit';
 import type { ColumnRole } from '$lib/importers/custom/column-roles';
-import { COLUMN_ROLES, columnForRole, coreColumns } from '$lib/importers/custom/column-roles';
+import { COLUMN_ROLES, ROLE_LABELS, columnForRole, coreColumns } from '$lib/importers/custom/column-roles';
 import { typeValueStats } from '$lib/importers/custom/type-rules';
+import type { TypeStats } from '$lib/importers/custom/type-rules';
 import type { ConfigIssue } from '$lib/importers/custom/validate-config';
+import { plural } from '$lib/text';
 
 /** A loaded sample as the editor sees it. Only ever held in memory. */
 export interface SampleAnalysis {
@@ -133,10 +135,8 @@ export const detectSample = (config: CustomImporterConfig, csv: string): Detecti
 export const datesReadBy = (config: CustomImporterConfig, analysis: SampleAnalysis): DateFormatId[] =>
   fittingDateFormats(config, analysis.table);
 
-const ROLE_NOUNS: Record<ColumnRole, string> = {
-  date: 'date', asset: 'asset', amount: 'amount', type: 'type', total: 'total value', price: 'unit price', fee: 'fee',
-  quoteCurrency: 'quote currency', feeCurrency: 'fee currency', txId: 'transaction id', notes: 'notes',
-};
+/** A role's name inside a sentence: "its total value values". */
+const roleNoun = (role: ColumnRole): string => ROLE_LABELS[role].toLowerCase();
 
 const warn = (section: ConfigIssue['section'], message: string): ConfigIssue => ({ sev: 'warn', section, message });
 
@@ -148,23 +148,28 @@ const columnWarnings = (config: CustomImporterConfig, headers: readonly string[]
   const mapped = COLUMN_ROLES.flatMap((role) => {
     const c = columnForRole(config, role);
     return c && absent(c) && !config.requiredColumns.includes(c)
-      ? [warn('columns', `“${c}” isn’t in your sample, so its ${ROLE_NOUNS[role]} values will be blank.`)]
+      ? [warn('columns', `“${c}” isn’t in your sample, so its ${roleNoun(role)} values will be blank.`)]
       : [];
   });
   return [...required, ...mapped];
 };
 
-const typeWarnings = (config: CustomImporterConfig, table: Table): ConfigIssue[] => {
+/** How the sample's type values resolve; undefined unless the type comes from a column the sample has. */
+export const sampleTypeStats = (config: CustomImporterConfig, table: Table): TypeStats | undefined => {
   const column = config.columns.type;
-  if (config.type.mode !== 'column' || !column || !table.headers.includes(column)) return [];
-  const { rules, fallback } = config.type;
-  const stats = typeValueStats(table.rows.map((r) => r[column] ?? ''), rules, fallback, fileLine(table, 0));
+  if (config.type.mode !== 'column' || !column || !table.headers.includes(column)) return undefined;
+  return typeValueStats(columnValues(table, column), config.type.rules, config.type.fallback, fileLine(table, 0));
+};
+
+const typeWarnings = (config: CustomImporterConfig, table: Table): ConfigIssue[] => {
+  const stats = sampleTypeStats(config, table);
+  if (!stats) return [];
   const unmatched = stats.values.filter((v) => v.kind === undefined);
   if (unmatched.length === 0) return [];
   const n = unmatched.length;
   const firstLine = Math.min(...unmatched.map((v) => v.firstLine));
   const list = unmatched.map((v) => `“${v.value}”`).join(', ');
-  return [warn('type', `${n} type value${n > 1 ? 's' : ''} in your sample ${n > 1 ? 'have' : 'has'} no rule (${list}). The import would stop at line ${firstLine}.`)];
+  return [warn('type', `${plural(n, 'type value')} in your sample ${n > 1 ? 'have' : 'has'} no rule (${list}). The import would stop at line ${firstLine}.`)];
 };
 
 const dateWarnings = (config: CustomImporterConfig, analysis: SampleAnalysis): ConfigIssue[] => {
@@ -180,7 +185,7 @@ const currencyWarnings = (config: CustomImporterConfig, table: Table): ConfigIss
   const role = config.columns.total ? 'total' : config.columns.price ? 'price' : undefined;
   const column = role && columnForRole(config, role);
   if (config.quoteCurrency?.mode !== 'embedded' || !role || !column || !table.headers.includes(column)) return [];
-  const cells = table.rows.map((r) => (r[column] ?? '').trim()).filter((v) => v !== '');
+  const cells = columnValues(table, column).filter((v) => v !== '');
   const plain = (v: string) => {
     try {
       return parseMoneyCell(v, config.decimalSeparator)?.currency === undefined;
@@ -189,7 +194,7 @@ const currencyWarnings = (config: CustomImporterConfig, table: Table): ConfigIss
     }
   };
   return cells.length > 0 && cells.every(plain)
-    ? [warn('currencies', `The quote currency should be inside the ${ROLE_NOUNS[role]}, but your sample’s values have none (such as ${cells[0]}), so they would be left out. Choose where the quote currency comes from.`)]
+    ? [warn('currencies', `The quote currency should be inside the ${roleNoun(role)}, but your sample’s values have none (such as ${cells[0]}), so they would be left out. Choose where the quote currency comes from.`)]
     : [];
 };
 

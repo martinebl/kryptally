@@ -14,7 +14,6 @@ import {
   rolesForColumn,
   setRole,
   setTypeMode,
-  suggestHeader,
   toggleRequired,
 } from '$lib/importers/custom/column-roles';
 
@@ -142,12 +141,5 @@ describe('columnRows', () => {
 
   it('marks nothing as missing when there is no sample', () => {
     expect(columnRows(base(), [], knownColumns(base())).every((r) => r.inSample === undefined)).toBe(true);
-  });
-});
-
-describe('suggestHeader', () => {
-  it('suggests a sample header that starts with the same first word', () => {
-    expect(suggestHeader('Account ID', ['Date', 'Account'])).toBe('Account');
-    expect(suggestHeader('Ref', ['Date'])).toBeUndefined();
   });
 });

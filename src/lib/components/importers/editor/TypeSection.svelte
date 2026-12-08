@@ -7,7 +7,7 @@
   import Segmented from '$lib/components/importers/editor/Segmented.svelte';
   import TypeValues from '$lib/components/importers/editor/TypeValues.svelte';
   import { KIND_LABELS, KIND_SHORT_LABELS, MATCH_LABELS, SECTION_IDS } from '$lib/components/importers/labels';
-  import { ICON_BUTTON, LABEL, MONO_INPUT, SECONDARY_BUTTON, SELECT } from '$lib/components/importers/styles';
+  import { FIELD_DESC, FIELD_TITLE, ICON_BUTTON, LABEL, MONO_INPUT, SECONDARY_BUTTON, SELECT } from '$lib/components/common/styles';
 
   interface Props {
     draft: CustomImporterConfig;
@@ -67,8 +67,8 @@
     {@const type = draft.type}
     <div class="flex flex-wrap items-start gap-5">
       <div class="min-w-0 flex-3 basis-96">
-        <p class="text-sm font-semibold text-text-heading">Rules</p>
-        <p class="mb-2.5 text-xs leading-relaxed text-text">Checked top to bottom, ignoring upper/lower case. The first match wins.</p>
+        <p class={FIELD_TITLE}>Rules</p>
+        <p class="mb-2.5 {FIELD_DESC}">Checked top to bottom, ignoring upper/lower case. The first match wins.</p>
         {#if type.rules.length === 0}
           <p class="mb-2 rounded-lg border border-dashed border-border p-3.5 text-sm text-text">No rules yet.</p>
         {/if}

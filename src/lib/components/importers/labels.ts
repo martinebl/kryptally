@@ -1,5 +1,6 @@
 import type { MatchMode, RowKind } from '$lib/types';
-import type { ColumnRole, IssueSection, WorkedExample } from '$lib/importers/custom';
+import type { ConfigIssue, IssueSection, WorkedExample } from '$lib/importers/custom';
+import type { Tone } from '$lib/components/common/styles';
 
 export const KIND_LABELS: Record<RowKind, string> = {
   buy: 'Buy',
@@ -49,19 +50,10 @@ export const MATCH_LABELS: Record<MatchMode, string> = {
   contains: 'contains',
 };
 
-export const ROLE_LABELS: Record<ColumnRole, string> = {
-  date: 'Date',
-  asset: 'Asset',
-  amount: 'Amount',
-  type: 'Type',
-  total: 'Total value',
-  price: 'Unit price',
-  fee: 'Fee',
-  quoteCurrency: 'Quote currency',
-  feeCurrency: 'Fee currency',
-  txId: 'Transaction id',
-  notes: 'Notes',
-};
+
+/** How an issue of each severity is marked. */
+export const SEV_ICON: Record<ConfigIssue['sev'], string> = { error: '✕', warn: '⚠' };
+export const SEV_TONE: Record<ConfigIssue['sev'], Tone> = { error: 'danger', warn: 'warning' };
 
 export const SECTION_IDS: Record<IssueSection, string> = {
   format: 'sec-format',
@@ -83,7 +75,6 @@ export const DELIMITER_LABELS: Record<',' | ';' | '\t', string> = {
   '\t': 'tab-separated',
 };
 
-export const plural = (n: number, word: string, many = `${word}s`): string => `${n} ${n === 1 ? word : many}`;
 
 /** "Buy 0.0152 BTC for 930.86 EUR, fee 4.65 EUR". `automaticFee`: the fee currency is left to the default rule. */
 export const describeExample = (e: WorkedExample, automaticFee: boolean): string => {

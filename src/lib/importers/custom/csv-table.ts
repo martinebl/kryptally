@@ -64,3 +64,6 @@ export function readHeaders(csv: string, options: TableOptions): string[] {
   if (text === '') return [];
   return Papa.parse(text, { ...papaOptions(options.delimiter), preview: 1 }).meta.fields ?? [];
 }
+
+/** A column's trimmed cells, one per row; blank where the row lacks the column. */
+export const columnValues = (table: Table, column: string): string[] => table.rows.map((r) => (r[column] ?? '').trim());

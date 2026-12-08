@@ -1,15 +1,14 @@
 import type { CustomImporterConfig, DateFormatId } from '$lib/types';
 import { DATE_FORMAT_IDS } from '$lib/types';
 import type { Table } from '$lib/importers/custom/csv-table';
+import { columnValues } from '$lib/importers/custom/csv-table';
 import { parseDateWithFormats, readsDate } from '$lib/importers/custom/parse-date';
 
 /** The sample's date cells that some format can read; a stray "n/a" shouldn't rule every format out. */
 const readableDates = (config: CustomImporterConfig, table: Table): string[] => {
   const column = config.columns.date;
   if (!column) return [];
-  return table.rows
-    .map((r) => (r[column] ?? '').trim())
-    .filter((v) => v !== '' && DATE_FORMAT_IDS.some((f) => readsDate(v, f, config.timezone)));
+  return columnValues(table, column).filter((v) => v !== '' && DATE_FORMAT_IDS.some((f) => readsDate(v, f, config.timezone)));
 };
 
 const fitting = (config: CustomImporterConfig, dates: readonly string[]): DateFormatId[] =>

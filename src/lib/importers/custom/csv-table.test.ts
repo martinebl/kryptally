@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readTable, readHeaders } from '$lib/importers/custom/csv-table';
+import { columnValues, readTable, readHeaders } from '$lib/importers/custom/csv-table';
 
 const comma = { header: { mode: 'auto' as const }, delimiter: ',' as const, requiredColumns: ['When', 'Coin'] };
 
@@ -54,5 +54,13 @@ describe('readHeaders', () => {
 
   it('returns an empty list for empty input', () => {
     expect(readHeaders('', comma)).toEqual([]);
+  });
+});
+
+describe('columnValues', () => {
+  it('lists a column’s trimmed cells, blank where a row lacks it', () => {
+    const table = readTable('When,Coin\n2021-01-01, BTC \n2021-01-02', comma);
+    expect(columnValues(table, 'Coin')).toEqual(['BTC', '']);
+    expect(columnValues(table, 'Nope')).toEqual(['', '']);
   });
 });

@@ -13,10 +13,10 @@
     knownColumns,
     normalizeRequired,
     previewRows,
+    sampleTypeStats,
     sampleWarnings,
     sectionState,
     summarizePreview,
-    typeValueStats,
     validateConfig,
     visibleIssues,
     workedExamples,
@@ -28,8 +28,8 @@
   import CurrencySection from '$lib/components/importers/editor/CurrencySection.svelte';
   import StatusPanel from '$lib/components/importers/editor/StatusPanel.svelte';
   import PreviewPanel from '$lib/components/importers/editor/PreviewPanel.svelte';
-  import { plural } from '$lib/components/importers/labels';
-  import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '$lib/components/importers/styles';
+  import { plural } from '$lib/text';
+  import { BODY, PRIMARY_BUTTON, SECONDARY_BUTTON } from '$lib/components/common/styles';
 
   interface Props {
     initial: CustomImporterConfig;
@@ -60,12 +60,7 @@
   const analysis = $derived(sample ? analyzeSample(draft, sample.csv) : undefined);
   const rows = $derived(analysis ? previewRows(draft, analysis.table) : []);
   const coreMapped = $derived(draft.columns.date !== '' && draft.columns.asset !== '' && draft.columns.amount !== '');
-  const typeStats = $derived.by(() => {
-    const column = draft.columns.type;
-    if (!analysis || draft.type.mode !== 'column' || !column || !analysis.headers.includes(column)) return undefined;
-    const { rules, fallback } = draft.type;
-    return typeValueStats(analysis.table.rows.map((r) => r[column] ?? ''), rules, fallback, analysis.table.headerLine + 2);
-  });
+  const typeStats = $derived(analysis ? sampleTypeStats(draft, analysis.table) : undefined);
 
   const errors = $derived(validateConfig(draft, takenNames));
   const issues = $derived([...errors, ...(analysis ? sampleWarnings(draft, analysis) : [])]);
@@ -131,7 +126,7 @@
       <span class="text-xs text-text">Saved importer · {initial.name}</span>
     {/if}
   </div>
-  <p class="mb-5 max-w-2xl text-sm leading-relaxed text-text">
+  <p class="mb-5 max-w-2xl {BODY}">
     Describe a CSV export where each row is one transaction. The preview updates as you go.
   </p>
 

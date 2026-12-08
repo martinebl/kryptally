@@ -3,8 +3,9 @@
   import type { ConfigIssue, IssueSection, SectionState } from '$lib/importers/custom';
   import Badge from '$lib/components/common/Badge.svelte';
   import IssueBox from '$lib/components/importers/editor/IssueBox.svelte';
-  import { SECTION } from '$lib/components/importers/styles';
-  import { SECTION_IDS, plural } from '$lib/components/importers/labels';
+  import { SECTION } from '$lib/components/common/styles';
+  import { SECTION_IDS } from '$lib/components/importers/labels';
+  import { plural } from '$lib/text';
 
   interface Props {
     section: IssueSection;

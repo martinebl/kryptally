@@ -7,7 +7,8 @@
   import ImporterEditor from '$lib/components/importers/ImporterEditor.svelte';
   import Modal from '$lib/components/common/Modal.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
-  import { DANGER_BUTTON, PRIMARY_BUTTON, SECONDARY_BUTTON } from '$lib/components/importers/styles';
+  import { BODY, DANGER_BUTTON, FIELD_TITLE, PRIMARY_BUTTON, SECONDARY_BUTTON, SECTION } from '$lib/components/common/styles';
+  import { plural } from '$lib/text';
 
   interface Props {
     configs: CustomImporterConfig[];
@@ -60,10 +61,10 @@
 {#snippet importerRow(config: CustomImporterConfig, builtin: boolean)}
   <li class="flex flex-wrap items-center justify-between gap-3 border-t border-border-soft py-3 first:border-t-0">
     <div>
-      <p class="text-sm font-semibold text-text-heading">{config.name}</p>
+      <p class={FIELD_TITLE}>{config.name}</p>
       <p class="text-xs text-text">
         {#if builtin}
-          Recognised by {config.requiredColumns.length} column{config.requiredColumns.length === 1 ? '' : 's'}
+          Recognised by {plural(config.requiredColumns.length, 'column')}
         {:else}
           Recognised by <span class="font-mono text-text-heading">{config.requiredColumns.join(', ')}</span>
         {/if}
@@ -98,7 +99,7 @@
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="mb-2 font-heading text-2xl font-medium text-text-heading">CSV importers</h2>
-        <p class="max-w-2xl text-sm leading-relaxed text-text">
+        <p class="max-w-2xl {BODY}">
           Teach Kryptally a new CSV format by mapping its columns. Importers are stored in your browser and show up on the
           Import page alongside the built-in ones.
         </p>
@@ -107,7 +108,7 @@
     </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div class="rounded-xl border border-border bg-surface p-5">
+      <div class={SECTION}>
         <h3 class="mb-3 font-heading text-lg font-medium text-text-heading">Your importers</h3>
         {#if configs.length === 0}
           <p class="text-sm text-text-muted">None yet. Create one, or duplicate a built-in importer as a starting point.</p>
@@ -120,7 +121,7 @@
         {/if}
       </div>
 
-      <div class="rounded-xl border border-border bg-surface p-5">
+      <div class={SECTION}>
         <h3 class="mb-3 flex items-center gap-2 font-heading text-lg font-medium text-text-heading">
           Built-in <Badge variant="outlined" color="accent">Read-only</Badge>
         </h3>

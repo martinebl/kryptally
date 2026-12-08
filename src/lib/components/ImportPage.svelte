@@ -14,6 +14,7 @@
   import type { PricesByAsset } from '$lib/converters/csv-prices';
   import type { IStorage } from '$lib/storage';
   import { isTauri } from '$lib/runtime';
+  import { INLINE_LINK } from '$lib/components/common/styles';
 
   interface Props {
     onImport: (transactions: Transaction[]) => Promise<{ newCount: number; dupCount: number }>;
@@ -147,7 +148,8 @@
         <p class="mt-4 text-sm text-text">
           Exchange not listed?
           <button
-            class="font-semibold text-text-heading underline underline-offset-2 hover:text-accent"
+            type="button"
+            class={INLINE_LINK}
             onclick={() => onNavigate('importers')}
           >Create a custom importer</button> for its CSV export.
         </p>

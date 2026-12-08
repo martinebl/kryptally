@@ -4,7 +4,7 @@
   import type { ConfigIssue, SectionState } from '$lib/importers/custom';
   import EditorSection from '$lib/components/importers/editor/EditorSection.svelte';
   import Segmented from '$lib/components/importers/editor/Segmented.svelte';
-  import { HINT, INPUT, INPUT_ERROR, LABEL, MONO_INPUT } from '$lib/components/importers/styles';
+  import { FIELD_DESC, FIELD_TITLE, HINT, INPUT, INPUT_ERROR, LABEL, MONO_INPUT, TONE_BOX } from '$lib/components/common/styles';
 
   interface Props {
     draft: CustomImporterConfig;
@@ -88,8 +88,8 @@
   </div>
 
   <fieldset class="mb-5">
-    <legend class="text-sm font-semibold text-text-heading">Date formats</legend>
-    <p class="mb-2 text-xs leading-relaxed text-text">
+    <legend class={FIELD_TITLE}>Date formats</legend>
+    <p class="mb-2 {FIELD_DESC}">
       Tried in the order you pick them (the number on each).{hasSample ? ' ✓ marks a format that reads the dates in your sample.' : ''}
     </p>
     <div class="flex flex-wrap gap-1.5">
@@ -109,7 +109,7 @@
       {/each}
     </div>
     {#if unpicked}
-      <p class="mt-2 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs leading-relaxed text-text-heading" role="note">
+      <p class="mt-2 rounded-lg border px-3 py-2 text-xs leading-relaxed text-text-heading {TONE_BOX.warning}" role="note">
         Pick a format marked ✓ so the dates in your sample can be read.{fittingFormats.includes('DD/MM/YYYY HH:mm') && fittingFormats.includes('MM/DD/YYYY HH:mm')
           ? ' Both day-first and month-first fit, so choose the one your exchange uses: 07/03 is 7 March day-first, 3 July month-first.'
           : ''}

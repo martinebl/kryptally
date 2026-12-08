@@ -7,6 +7,7 @@ import {
   datesReadBy,
   detectSample,
   previewRows,
+  sampleTypeStats,
   sampleWarnings,
   summarizePreview,
   workedExamples,
@@ -110,6 +111,20 @@ describe('datesReadBy', () => {
     const formats = datesReadBy(config(), analyzeSample(config(), CSV));
     expect(formats).toContain('YYYY-MM-DD HH:mm:ss');
     expect(formats).not.toContain('DD.MM.YYYY HH:mm');
+  });
+});
+
+describe('sampleTypeStats', () => {
+  it('counts the sample’s type values and what they resolve to', () => {
+    const stats = sampleTypeStats(config(), analyzeSample(config(), CSV).table);
+    expect(stats?.values.find((v) => v.value === 'Buy')).toMatchObject({ count: 3, kind: 'buy', firstLine: 3 });
+  });
+
+  it('is undefined when the type is fixed or its column is not in the sample', () => {
+    const fixed: CustomImporterConfig = { ...config(), type: { mode: 'fixed', kind: 'buy' } };
+    expect(sampleTypeStats(fixed, analyzeSample(fixed, CSV).table)).toBeUndefined();
+    const elsewhere: CustomImporterConfig = { ...config(), columns: { ...config().columns, type: 'Side' } };
+    expect(sampleTypeStats(elsewhere, analyzeSample(elsewhere, CSV).table)).toBeUndefined();
   });
 });
 

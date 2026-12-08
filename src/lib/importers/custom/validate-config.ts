@@ -1,6 +1,7 @@
 import type { CustomImporterConfig, FeeCurrencySource, QuoteCurrencySource } from '$lib/types';
 import { DATE_FORMAT_IDS, MATCH_MODES, ROW_KINDS } from '$lib/types';
 import { PREPROCESSORS } from '$lib/preprocessors';
+import { ROLE_LABELS } from '$lib/importers/custom/column-roles';
 
 /** The editor section an issue belongs to. */
 export type IssueSection = 'format' | 'columns' | 'type' | 'currencies';
@@ -84,27 +85,27 @@ const checkType = (c: CustomImporterConfig): ConfigIssue[] => {
 };
 
 const checkCurrencySource = (
-  label: 'quote currency' | 'fee currency',
-  role: string,
+  role: 'quoteCurrency' | 'feeCurrency',
   source: QuoteCurrencySource | FeeCurrencySource | undefined,
 ): ConfigIssue[] => {
+  const label = ROLE_LABELS[role].toLowerCase();
   if (source?.mode === 'fixed' && isBlank(source.value)) {
     return [missing('currencies', `Enter the ${label} code, for example EUR.`)];
   }
   if (source?.mode === 'column' && isBlank(source.column)) {
-    return [missing('currencies', `Give one column the role “${role}”, or choose another source.`)];
+    return [missing('currencies', `Give one column the role “${ROLE_LABELS[role]}”, or choose another source.`)];
   }
   return [];
 };
 
 const checkCurrencies = (c: CustomImporterConfig): ConfigIssue[] => {
-  const valueColumn = !isBlank(c.columns.total) ? 'Total value' : !isBlank(c.columns.price) ? 'Unit price' : undefined;
+  const valueColumn = !isBlank(c.columns.total) ? ROLE_LABELS.total : !isBlank(c.columns.price) ? ROLE_LABELS.price : undefined;
   return [
     ...(!c.quoteCurrency && valueColumn
       ? [missing('currencies', `${valueColumn} is mapped, so Kryptally needs its currency. Choose where the quote currency comes from.`)]
       : []),
-    ...checkCurrencySource('quote currency', 'Quote currency', c.quoteCurrency),
-    ...checkCurrencySource('fee currency', 'Fee currency', c.feeCurrency),
+    ...checkCurrencySource('quoteCurrency', c.quoteCurrency),
+    ...checkCurrencySource('feeCurrency', c.feeCurrency),
   ];
 };
 

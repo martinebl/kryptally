@@ -1,11 +1,12 @@
 export { createCustomImporter } from '$lib/importers/custom/create-custom-importer';
 export { validateConfig } from '$lib/importers/custom/validate-config';
 export type { ConfigIssue, IssueSection } from '$lib/importers/custom/validate-config';
-export { readTable, readHeaders } from '$lib/importers/custom/csv-table';
+export { columnValues, readTable, readHeaders } from '$lib/importers/custom/csv-table';
 export type { Table, TableOptions } from '$lib/importers/custom/csv-table';
 export { emptyConfig, duplicateConfig, guessDelimiter } from '$lib/importers/custom/editor-helpers';
 export {
   COLUMN_ROLES,
+  ROLE_LABELS,
   addColumn,
   columnForRole,
   columnRows,
@@ -18,11 +19,10 @@ export {
   setRole,
   setTypeConfig,
   setTypeMode,
-  suggestHeader,
   toggleRequired,
 } from '$lib/importers/custom/column-roles';
 export type { ColumnRole, ColumnRow } from '$lib/importers/custom/column-roles';
-export { applySuggestions, guessRole, suggestRoles } from '$lib/importers/custom/column-suggestions';
+export { applySuggestions, guessRole, suggestHeader, suggestRoles } from '$lib/importers/custom/column-suggestions';
 export type { ColumnSuggestion } from '$lib/importers/custom/column-suggestions';
 export { fitDateFormats, fittingDateFormats } from '$lib/importers/custom/date-fit';
 export { guessKind, ruleForValue, typeValueStats } from '$lib/importers/custom/type-rules';
@@ -32,6 +32,7 @@ export {
   datesReadBy,
   detectSample,
   previewRows,
+  sampleTypeStats,
   sampleWarnings,
   summarizePreview,
   workedExamples,

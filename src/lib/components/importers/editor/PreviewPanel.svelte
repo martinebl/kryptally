@@ -4,7 +4,8 @@
   import Badge from '$lib/components/common/Badge.svelte';
   import KindBadge from '$lib/components/importers/editor/KindBadge.svelte';
   import { SECTION_IDS } from '$lib/components/importers/labels';
-  import { CARD } from '$lib/components/importers/styles';
+  import { plural } from '$lib/text';
+  import { BODY, CARD, FIELD_TITLE } from '$lib/components/common/styles';
 
   interface Props {
     /** The rows to show (the first few). */
@@ -26,20 +27,20 @@
 
 <div class="{CARD} overflow-hidden">
   <div class="flex flex-wrap items-baseline justify-between gap-x-2.5 gap-y-1 border-b border-border px-4 py-3">
-    <h3 class="text-sm font-semibold text-text-heading">Preview</h3>
+    <h3 class={FIELD_TITLE}>Preview</h3>
     {#if hasSample && !ready}
       <span class="text-xs text-text">Map Date, Asset and Amount to see a preview</span>
     {:else if summary?.firstFailureLine !== undefined}
       <span class="text-xs font-semibold text-danger">Import would stop at line {summary.firstFailureLine}</span>
     {:else if summary}
       <span class="text-xs font-semibold text-success">
-        {summary.transactions} transaction{summary.transactions === 1 ? '' : 's'} from {summary.rows} row{summary.rows === 1 ? '' : 's'}{summary.ignored ? ` · ${summary.ignored} ignored` : ''}
+        {plural(summary.transactions, 'transaction')} from {plural(summary.rows, 'row')}{summary.ignored ? ` · ${summary.ignored} ignored` : ''}
       </span>
     {/if}
   </div>
 
   {#if !hasSample}
-    <p class="px-4 py-5 text-sm leading-relaxed text-text">
+    <p class="px-4 py-5 {BODY}">
       {fresh
         ? 'Load a sample to see how its first rows will be imported. It isn’t stored, so you can use your real export.'
         : 'Samples aren’t stored with the importer. Load a recent export to check your changes against real rows.'}

@@ -11,9 +11,19 @@
         canExpand?: (row: T) => boolean;
         title?: string;
         subtitle?: string;
+        /** Accessible name, rendered as a visually hidden caption. */
+        caption?: string;
+        /** Stable identity per row; keeps focus and input state when rows change. Rows are keyed by position without it. */
+        key?: (row: T) => string;
+        /** Extra classes for a row (e.g. a warning tint); a row with its own classes gets no hover tint. */
+        rowClass?: (row: T) => string;
+        /** Shown in place of the rows when there are none: render the cell(s), the row is provided. */
+        empty?: Snippet;
+        /** Extra classes for the table element, e.g. a minimum width before it scrolls. */
+        tableClass?: string;
     }
 
-    let { rows, filterFn, headers, row, expandedRow, canExpand, title, subtitle }: Props = $props();
+    let { rows, filterFn, headers, row, expandedRow, canExpand, title, subtitle, caption, key, rowClass, empty, tableClass = '' }: Props = $props();
     let query = $state('');
     let expanded = new SvelteSet<T>();
 
@@ -57,7 +67,8 @@
 </div>
 {/if}
 <div class="overflow-x-auto rounded-xl border border-border">
-    <table class="w-full text-left text-sm">
+    <table class="w-full text-left text-sm {tableClass}">
+        {#if caption}<caption class="sr-only">{caption}</caption>{/if}
         <thead>
             <tr class="border-b border-border bg-bg-card text-xs uppercase tracking-wide text-text">
                 {@render headers()}
@@ -67,10 +78,11 @@
             </tr>
         </thead>
         <tbody>
-            {#each visibleRows as r}
+            {#each visibleRows as r, i (key ? key(r) : i)}
             {@const expandable = !!expandedRow && (!canExpand || canExpand(r))}
+            {@const extra = rowClass?.(r) ?? ''}
             <tr
-                class="border-b border-border last:border-none {expandable ? (expanded.has(r) ? 'cursor-pointer bg-accent-bg' : 'cursor-pointer hover:bg-bg-card/70') : 'hover:bg-bg-card/50'}"
+                class="border-b border-border last:border-none {extra} {expandable ? (expanded.has(r) ? 'cursor-pointer bg-accent-bg' : 'cursor-pointer hover:bg-bg-card/70') : extra ? '' : 'hover:bg-bg-card/50'}"
                 tabindex={expandable ? 0 : undefined}
                 aria-expanded={expandable ? expanded.has(r) : undefined}
                 onclick={expandable ? () => toggle(r) : undefined}
@@ -92,6 +104,8 @@
                     {@render expandedRow(r)}
                 </tr>
             {/if}
+            {:else}
+                {#if empty}<tr>{@render empty()}</tr>{/if}
             {/each}
         </tbody>
     </table>
